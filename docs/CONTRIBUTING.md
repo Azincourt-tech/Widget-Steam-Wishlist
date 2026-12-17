@@ -61,7 +61,7 @@ Ao contribuir, você concorda que seu código será distribuído sob a [licença
 
 ## Requisitos
 
-- Windows 10 ou 11 para rodar o widget completo (no Linux já compila e rodam os testes e o modo demonstração; o suporte completo está no [roadmap](ROADMAP.md#-suporte-a-linux)). macOS não é suportado
+- Windows 10 versão 2004 ou mais recente, ou Windows 11, para rodar o widget completo. O executável distribuído é para x64. No Linux já compila e rodam os testes e o modo demonstração. O suporte completo está no [roadmap](ROADMAP.md#-suporte-a-linux). macOS não é suportado
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (versão de suporte longo, até novembro de 2028)
 - Um editor com suporte a C# e Avalonia: JetBrains Rider, Visual Studio 2022 ou VS Code (com as extensões C# Dev Kit e [Avalonia](https://marketplace.visualstudio.com/items?itemName=AvaloniaTeam.vscode-avalonia))
 - Uma conta Steam com a lista de desejos **pública**, para testar com dados reais
@@ -69,7 +69,7 @@ Ao contribuir, você concorda que seu código será distribuído sob a [licença
 ## Primeiros passos
 
 ```bash
-git clone https://github.com/Azincourt-tech/Widget-Steam-Wishlist.git
+git clone --branch develop https://github.com/Azincourt-tech/Widget-Steam-Wishlist.git
 cd Widget-Steam-Wishlist
 dotnet build SteamWishlistWidget.sln
 dotnet test SteamWishlistWidget.sln
@@ -330,7 +330,8 @@ Os dois usam o token do workflow com o mínimo de permissão (`contents: read` n
 
 **Publicar uma versão**
 1. Suba a `<Version>` em `Directory.Build.props` (ex.: `1.0.0` → `1.1.0`)
-2. Faça o merge da `develop` na `main`
+2. Na primeira versão, atualize no README a indicação de disponibilidade do executável e substitua os selos temporários de versão e downloads pelos selos dinâmicos deixados no comentário HTML
+3. Faça o merge da `develop` na `main`
 
 O workflow lê a versão, **para se a release `v<Version>` já existir** (é preciso subir a versão) e cria a release com o `.exe` e as notas geradas a partir dos commits.
 
