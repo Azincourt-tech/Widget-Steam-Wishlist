@@ -28,6 +28,24 @@ public class SettingsViewModelTests
     }
 
     [Fact]
+    public async Task OpenInBrowser_UpdatesOnSaveButNotOnCancel()
+    {
+        var settings = new AppSettings();
+        var first = Create(settings);
+        first.OpenInBrowser = true;
+        await first.SaveCommand.ExecuteAsync(null);
+
+        Assert.True(settings.OpenInBrowser);
+        var reopened = Create(_store.Load());
+        Assert.True(reopened.OpenInBrowser);
+        reopened.OpenInBrowser = false;
+        reopened.CancelCommand.Execute(null);
+
+        Assert.True(_store.Load().OpenInBrowser);
+        Assert.Equal(1, _store.SaveCount);
+    }
+
+    [Fact]
     public void ChangingTheme_PreviewsImmediately()
     {
         var vm = Create(new AppSettings());

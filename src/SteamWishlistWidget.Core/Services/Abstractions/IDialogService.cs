@@ -7,4 +7,6 @@ public interface IDialogService
 {
     /// <summary>Abre as configurações. Retorna true se o usuário salvou.</summary>
     Task<bool> ShowSettingsAsync(AppSettings settings);
+
+    void ShowGameDetails(GameDeal deal, string language, string countryCode);
 }

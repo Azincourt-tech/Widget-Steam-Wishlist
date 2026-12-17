@@ -26,4 +26,4 @@ Lógica do widget, independente de sistema operacional e de framework de interfa
 - `SettingsStore` grava o SteamID criptografado em `SteamIdProtected` e migra o campo antigo `SteamId` (texto puro). A gravação é atômica (`.tmp` + `File.Move`).
 - `SteamApiClient.ParseSteamIdFromProfileXml` bloqueia DTD (proteção contra XXE). Não troque por `XDocument.Parse`.
 - `ErrorLog.Folder` é `internal` com setter para os testes redirecionarem o log (via `InternalsVisibleTo`).
-- APIs da Steam usadas: `IWishlistService/GetWishlist/v1`, `IStoreBrowseService/GetItems/v1` (aceita `include_basic_info`, `include_reviews`, `include_screenshots`, `include_trailers`... já verificados para a futura tela de detalhes) e o XML público do perfil para links `/id/nome`.
+- A lista usa `IWishlistService/GetWishlist/v1` e `IStoreBrowseService/GetItems/v1`. Os detalhes de um jogo combinam `GetItems` e `store.steampowered.com/api/appdetails` sob demanda. O XML público do perfil resolve links `/id/nome`.

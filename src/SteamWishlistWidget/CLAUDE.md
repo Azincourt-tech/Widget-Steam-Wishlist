@@ -21,7 +21,7 @@ Interface do widget em **Avalonia 12.1.4**. Alvo `net10.0-windows10.0.19041.0` q
 - **Avalonia 12 renomeou/removeu propriedades:** `SystemDecorations` → `WindowDecorations`; `ExtendClientAreaChromeHints` não existe mais. Com `WindowDecorations = Full` aparece a barra de título do Windows.
 - **Minimizar mantendo a borda direita:** ao trocar painel ↔ ícone, a janela muda de tamanho em mais de um passo (a moldura do Vidro liga/desliga). O ajuste de posição fica ativo por 400 ms (`_keepRightEdge` + `DispatcherTimer.RunOnce`) e é reaplicado a cada mudança de `ClientSize`.
 - **Imagens da internet:** o Avalonia não carrega URL em `Image` sozinho. Use `ctl:RemoteImage.Url="{Binding ...}"` (`Controls/RemoteImage.cs`), que tem cache e só aceita hosts confiáveis da Steam.
-- **Arrastar:** o painel inteiro arrasta (`BeginMoveDrag`), exceto botões, campos de texto e barra de rolagem. Nas linhas de jogo, só arrasta depois de 4 px de movimento; clique simples abre a loja. No ícone minimizado, `BeginMoveDrag` bloqueia até soltar o mouse no Windows, e a posição antes/depois decide entre "arrastou" e "clicou".
+- **Arrastar** o painel principal usa `BeginMoveDrag`, exceto em botões, campos de texto e barra de rolagem. Nas linhas de jogo, só arrasta depois de 4 px de movimento. O clique simples abre os detalhes ou a loja conforme a preferência. Nos detalhes, só o cabeçalho permite arrastar. No ícone minimizado, `BeginMoveDrag` bloqueia até soltar o mouse no Windows, e a posição antes/depois decide entre "arrastou" e "clicou".
 - **Diálogos são assíncronos:** `ShowDialog<bool>(owner)`; por isso `IDialogService.ShowSettingsAsync`.
 
 ## Testar visualmente

@@ -191,8 +191,13 @@ public sealed partial class WidgetViewModel : ObservableObject
     [RelayCommand]
     private void OpenDeal(GameDeal? deal)
     {
-        if (deal is not null)
+        if (deal is null || deal.AppId <= 0)
+            return;
+
+        if (_settings.OpenInBrowser)
             _launcher.OpenApp(deal.AppId);
+        else
+            _dialogs.ShowGameDetails(deal, _settings.Language, _settings.CountryCode);
     }
 
     [RelayCommand]

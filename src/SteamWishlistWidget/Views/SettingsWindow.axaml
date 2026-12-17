@@ -123,6 +123,18 @@
                                     <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
                                 </ListBox.ItemsPanel>
                             </ListBox>
+                            <Border Classes="divider" />
+                            <Grid Classes="row">
+                                <TextBlock Classes="label" Text="Ao clicar em um jogo" />
+                                <Border Classes="segmentTrack">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="OpenGame" Content="Ver detalhes"
+                                                     IsChecked="{Binding OpenInBrowser, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=False}" />
+                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="OpenGame" Content="Abrir na loja"
+                                                     IsChecked="{Binding OpenInBrowser, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=True}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
                         </StackPanel>
                     </Border>
 

@@ -64,12 +64,13 @@ public partial class App : Application
 
         var settings = store.Load();
         var themes = new ThemeService();
-        var dialogs = new DialogService(steam, store, startup, themes);
+        var launcher = new StoreLauncher();
+        var dialogs = new DialogService(steam, store, startup, themes, launcher);
 
         // As cores precisam existir antes da primeira janela ser criada.
         themes.Apply(settings.Theme);
 
-        var viewModel = new WidgetViewModel(settings, steam, store, new StoreLauncher(), themes, dialogs, notifications, new AvaloniaUiTimer());
+        var viewModel = new WidgetViewModel(settings, steam, store, launcher, themes, dialogs, notifications, new AvaloniaUiTimer());
         return new MainWindow(viewModel);
     }
 }

@@ -12,7 +12,7 @@ namespace SteamWishlistWidget.Services;
 /// Acesso às APIs públicas da Steam. Não usa API key nem envia nada além do SteamID.
 /// A leitura das respostas fica em métodos estáticos para poder ser testada sem internet.
 /// </summary>
-public sealed class SteamApiClient : ISteamApiClient
+public sealed partial class SteamApiClient : ISteamApiClient
 {
     private static readonly HttpClient Http = CreateHttpClient();
 

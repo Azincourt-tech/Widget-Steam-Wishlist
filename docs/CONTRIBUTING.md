@@ -107,15 +107,17 @@ SteamWishlistWidget/
 │   ├── SteamWishlistWidget.Core/        Núcleo: roda em qualquer sistema, sem interface
 │   │   ├── StartupOptions.cs            Opções de linha de comando (--demo, --theme)
 │   │   ├── Constants/                   Endereços da Steam e caminhos do app
-│   │   ├── Models/                      AppSettings (com validação), GameDeal, ThemeNames
+│   │   ├── Models/                      AppSettings, GameDeal, GameDetails, ThemeNames
 │   │   ├── ViewModels/
 │   │   │   ├── WidgetViewModel.cs       Estado e ações do widget (lista, fixar, minimizar...)
+│   │   │   ├── GameDetailsViewModel.cs  Galeria, carregamento e oferta do jogo selecionado
 │   │   │   └── SettingsViewModel.cs     Estado e validação da tela de configurações
 │   │   └── Services/
 │   │       ├── Abstractions/            Interfaces (Steam, config, timer, criptografia, telas, notificações...)
 │   │       ├── Demo/                    Serviços com dados fictícios para o modo demonstração
 │   │       ├── Security/                WindowsDataProtector (DPAPI)
 │   │       ├── SteamApiClient.cs        Chamadas às APIs da Steam e leitura das respostas
+│   │       ├── SteamApiClient.Details.cs Consultas e cache dos detalhes de um jogo
 │   │       ├── SteamIdParser.cs         Entende link do perfil, /id/nome ou SteamID64
 │   │       ├── WishlistSorter.cs        Promoções primeiro, depois mais baratos
 │   │       ├── SettingsStore.cs         Lê e grava o config.json (atômico, validado)
@@ -133,7 +135,7 @@ SteamWishlistWidget/
 │       │   └── Windows/                 Registro (iniciar com o Windows), notificações e cantos da janela (DWM)
 │       ├── Styles/                      Controls.axaml (estilos) e Icons.axaml (ícones vetoriais)
 │       ├── Themes/                      Paletas, ThemeOption, ThemeManager e ThemeService
-│       └── Views/                       MainWindow, SettingsWindow e DialogService
+│       └── Views/                       MainWindow, SettingsWindow, GameDetailsWindow e DialogService
 └── tests/SteamWishlistWidget.Tests/     Testes do núcleo (rodam em Windows e Linux)
     ├── Fakes/                           Versões falsas dos serviços (sem internet, disco ou registro)
     ├── ViewModels/                      Testes dos ViewModels
@@ -172,6 +174,7 @@ Quando um ViewModel precisa de algo da tela, ele expõe uma propriedade ou um ev
 - `IsCollapsed`: a View troca entre painel e ícone e mantém a borda no lugar
 - `Theme`: a View ajusta a margem da sombra e o efeito vidro
 - `IDialogService.ShowSettingsAsync`: abre a tela de configurações sem o ViewModel conhecer a janela
+- `IDialogService.ShowGameDetails` abre uma única janela de detalhes sem bloquear a lista. Com `AppSettings.OpenInBrowser` ligado, o widget chama `IStoreLauncher` diretamente
 - `IUiTimer`: dispara a atualização automática na thread da interface
 
 ## Fluxo de funcionamento
@@ -212,6 +215,8 @@ Todas são públicas, sem API key. Os endereços ficam em `Constants/SteamEndpoi
 |---|---|---|
 | `IWishlistService/GetWishlist/v1` | AppIDs da lista de desejos pelo SteamID | `SteamApiClient.ParseWishlistAppIds` |
 | `IStoreBrowseService/GetItems/v1` | Nome, preço, desconto e imagens, no país e idioma escolhidos | `SteamApiClient.ParseStoreItems` |
+| `IStoreBrowseService/GetItems/v1` (um jogo) | Galeria, avaliações, descrição, plataformas e oferta | `SteamApiClient.ParseGameDetails` |
+| `store.steampowered.com/api/appdetails` | Dados complementares da loja, como requisitos, idiomas, conquistas e gêneros | `SteamApiClient.ParseGameDetails` |
 | `steamcommunity.com/id/<nome>/?xml=1` | Converte link `/id/nome` em SteamID64 | `SteamApiClient.ParseSteamIdFromProfileXml` |
 
 Observações:
@@ -220,6 +225,12 @@ Observações:
 - Jogos sem `best_purchase_option` (não lançados, gratuitos ou indisponíveis na região) são ignorados.
 - As imagens são montadas a partir de `asset_url_format` e só são aceitas se apontarem para os servidores de imagem da Steam.
 - A leitura das respostas fica em métodos **estáticos**, separada do acesso à internet, para ser testada com JSON/XML de exemplo.
+
+### Detalhes sob demanda
+
+Ao abrir a janela, [SteamApiClient.Details.cs](../src/SteamWishlistWidget.Core/Services/SteamApiClient.Details.cs) consulta as duas fontes em paralelo, com prazo comum de 8 segundos. As consultas usam o AppID, o idioma e o país da loja. Fechar a janela cancela a operação. O cache em memória guarda até 32 respostas completas por 3 minutos, separadas por jogo, idioma e país.
+
+Se uma fonte falhar, a janela mostra os dados da outra e permite nova tentativa imediata. Se ambas falharem, a oferta da lista e o botão de acesso à loja continuam disponíveis. A economia só aparece quando os valores das duas fontes coincidem em BRL, USD ou EUR e a oferta confere com a lista. O prazo aparece no horário local.
 
 ## Temas e estilos
 
@@ -290,7 +301,7 @@ O que já está coberto:
 - Ordenação da lista (`WishlistSorterTests`)
 - Quais jogos entraram em promoção entre duas leituras (`SaleAlertTrackerTests`)
 - Criptografia, migração e validação das configurações (`SettingsStoreTests`)
-- ViewModels: carregar a lista, erro de rede, conectar perfil, fixar, minimizar, abrir a loja, avisar promoções novas, salvar e cancelar configurações
+- ViewModels: carregar a lista, erro de rede, conectar perfil, fixar, minimizar, abrir detalhes ou loja, navegar pela galeria, repetir consultas, avisar promoções novas, salvar e cancelar configurações
 
 Toda mudança de comportamento deve vir com teste.
 

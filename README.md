@@ -27,6 +27,7 @@
 |---|---|
 | 🏷️ **Promoções primeiro** | Jogos com desconto no topo (maior desconto primeiro), depois os mais baratos |
 | 📜 **Lista completa** | Todos os jogos da lista de desejos, com barra de rolagem discreta |
+| 🎮 **Detalhes do jogo** | Galeria, avaliações, suporte a controle e requisitos por sistema |
 | 🎨 **6 temas** | Escuro, Claro, Vidro e três paletas inspiradas em jogos |
 | 🔽 **Modo ícone** | Minimiza para um ícone da Steam com o número de jogos em promoção |
 | 📌 **Fixar** | Mantém o widget sempre visível sobre as outras janelas |
@@ -74,9 +75,26 @@ Não precisa instalar mais nada.
 
 - **Arraste** o widget por qualquer parte para mudar de lugar
 - Use o cabeçalho para **atualizar**, **minimizar** ou abrir **Mais ações (⋯)** para configurar, fixar ou fechar
-- **Clique num jogo** para abrir a página dele na Steam. Pelo teclado, use Tab para chegar à lista, ↑ e ↓ para navegar e Enter para abrir
+- **Clique num jogo** para ver os detalhes. Pelo teclado, use Tab para chegar à lista, ↑ e ↓ para navegar e Enter para abrir
 - **Clique direito** para o menu com as mesmas ações
 - **Minimizado**, clique no ícone da Steam para abrir a lista de novo
+
+### Detalhes do jogo
+
+Use as miniaturas para explorar as imagens. O suporte a controle e os sistemas compatíveis aparecem logo abaixo do nome do jogo, quando informados pela Steam.
+
+- **Visão geral** reúne avaliações, descrição e gêneros.
+- **Recursos** mostra idiomas e recursos como conquistas e Steam Cloud.
+- **Requisitos** permite consultar os mínimos de cada sistema disponível.
+
+Use ← e → com o foco na galeria ou nas abas. Pressione Esc para fechar a janela. Para acessar a loja, escolha **Abrir na Steam**. Se preferir ir direto para a loja ao clicar no jogo, selecione **Configurações → Ao clicar em um jogo → Abrir na loja** e salve.
+
+<details>
+<summary><b>Ver a janela de detalhes em modo demonstração</b></summary>
+
+<img src="docs/game-details.png" alt="Galeria, compatibilidade e preço de um jogo com dados de demonstração" width="420" />
+
+</details>
 
 ---
 
@@ -89,6 +107,7 @@ Abra **Mais ações (⋯) → Configurações** ou clique com o botão direito e
 | Opção | Valores |
 |---|---|
 | **Tema** | Escuro, Claro, Vidro, Cyberpunk 2077, Baldur’s Gate 3 e GTA VI |
+| **Ao clicar em um jogo** | Ver detalhes (padrão) ou Abrir na loja |
 | **Perfil Steam** | Link do perfil ou SteamID64 |
 | **Idioma** | Português, English, Español |
 | **País da loja** | Selecione o país pelo nome ou sigla |

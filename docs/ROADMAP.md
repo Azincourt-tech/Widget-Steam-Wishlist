@@ -23,12 +23,12 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 | [Mostrar até quando vai a promoção](#-mostrar-até-quando-vai-a-promoção) | 🟡 | |
 | [Melhorias de acessibilidade](#-melhorias-de-acessibilidade) | 🟡 | |
 | [Verificar e instalar atualizações](#-verificar-e-instalar-atualizações) | 🟡 | |
-| [Tela de detalhes do jogo](#-tela-de-detalhes-do-jogo) | 🔴 | |
+| [Trailers na galeria](#-trailers-na-galeria) | 🔴 | |
 | [Tradução da interface](#-tradução-da-interface) | 🔴 | |
 | [Suporte a Linux](#-suporte-a-linux) | 🔴 | |
 | [Login com a Steam](#-login-com-a-steam-em-estudo) | 🔴 | em estudo |
 
-**Próxima etapa:** tela de detalhes do jogo. O suporte a Linux fica por último.
+O suporte a Linux fica por último.
 
 ---
 
@@ -131,7 +131,7 @@ Opção **Tamanho** nas configurações: pequeno, médio (o atual) e grande.
 
 **Dificuldade:** 🟡 média
 
-Exibir algo como "termina em 3 dias" nos jogos em promoção.
+Exibir algo como "termina em 3 dias" na lista principal. A janela de detalhes já mostra a data e a hora quando a loja informa o prazo.
 
 **Como fazer**
 - A resposta de `IStoreBrowseService/GetItems` já traz a data em `best_purchase_option.active_discounts[].discount_end_date` (timestamp Unix)
@@ -191,46 +191,15 @@ Avisar quando existir uma versão nova do widget e, com a confirmação do usuá
 
 ---
 
-## 🎬 Tela de detalhes do jogo
+## 🎬 Trailers na galeria
 
-**Dificuldade:** 🔴 grande · **Viabilidade:** ✅ confirmada (trailer completo com ressalvas)
+**Dificuldade:** 🔴 grande
 
-Ao clicar num jogo, abrir uma tela do próprio widget com mais informações, em vez de abrir a loja no navegador. Uma opção nas configurações define o comportamento:
+A [janela de detalhes](../DESIGN.md#detalhes-do-jogo) já exibe a capa e as capturas. Falta decidir como oferecer trailers.
 
-- **Ao clicar num jogo:** `Abrir tela de detalhes` · `Abrir loja no navegador`
-
-**O que foi verificado**
-
-A API oficial que o widget já usa (`IStoreBrowseService/GetItems`) devolve tudo o que a tela precisa, só pedindo mais campos em `data_request`:
-
-| Pedido | Dados | Testado com Hades |
-|---|---|---|
-| `include_basic_info` | Descrição curta, desenvolvedoras, distribuidoras, franquia | ✅ |
-| `include_reviews` | % de avaliações positivas e o rótulo ("Extremamente positivas") | ✅ 97%, 287 mil avaliações |
-| `include_release` | Data de lançamento | ✅ |
-| `include_tag_count` | Tags populares (ação, roguelike...) | ✅ |
-| `include_screenshots` | Capturas de tela em tamanho médio e cheio | ✅ 11 imagens |
-| `include_trailers` | Trailers: prévia curta em **MP4/WebM** e trailer completo em **HLS/DASH** | ✅ 3 trailers |
-
-Sobre os trailers:
-- O Avalonia **não tem player de vídeo embutido**. A prévia curta (`microtrailer.mp4`, uns 3 MB) e o trailer completo precisam de uma biblioteca de vídeo.
-- O **trailer completo** só existe em streaming adaptativo (HLS `.m3u8` ou DASH `.mpd`). Opções:
-  1. **LibVLCSharp.Avalonia** (VLC embutido): toca MP4, HLS e DASH, em Windows e Linux. Adiciona uma dependência grande (bibliotecas do VLC, dezenas de MB).
-  2. Mostrar a capa e as capturas de tela, com um botão **Ver trailer na Steam**. Mais simples e sem dependência.
-- O endpoint não oficial `store.steampowered.com/api/appdetails` também traz requisitos de sistema e nota do Metacritic, mas tem limite de consultas mais rígido. Preferir o `GetItems` oficial.
-
-**Como fazer**
-1. `GameDetails` em `Core/Models` e `GetGameDetailsAsync(appId)` no `ISteamApiClient`, com a leitura em método estático testável (como os outros)
-2. `GameDetailsViewModel` e `Views/GameDetailsWindow.axaml`, com o mesmo visual e temas do widget
-3. Conteúdo sugerido: capa grande, nome, preço/desconto, avaliações, descrição, tags, data de lançamento, desenvolvedora, galeria de capturas, trailer e botão **Abrir na Steam**
-4. Nova configuração `OpenGameIn` (`Details` ou `Browser`) em `AppSettings` e na tela de configurações
-5. `WidgetViewModel.OpenDeal` passa a decidir entre `IStoreLauncher` e um novo `IDialogService.ShowGameDetailsAsync`
-6. No modo demonstração, `DemoSteamApiClient` devolve detalhes fictícios para prints e testes
-
-**Pontos de atenção**
-- Carregar os detalhes só quando a tela abrir (e guardar em memória por alguns minutos), para não multiplicar as chamadas à Steam.
-- Imagens e vídeos só dos servidores da Steam (`*.steamstatic.com`), mantendo a mesma regra de segurança atual.
-- Vídeo não deve tocar com som automaticamente.
+- Consultar `include_trailers` no `GetItems` apenas ao abrir os detalhes. A Steam oferece prévias curtas em MP4 ou WebM e trailers completos em HLS ou DASH.
+- Avaliar o acesso pela loja e a reprodução dentro da galeria. Antes de incluir uma biblioteca como LibVLCSharp.Avalonia, discutir o tamanho da distribuição e as dependências nativas.
+- Limitar a mídia a origens confiáveis da Steam, evitar reprodução automática com som e preservar a navegação por imagens se o vídeo falhar.
 
 ---
 

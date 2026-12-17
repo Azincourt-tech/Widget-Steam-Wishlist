@@ -45,6 +45,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         VisibleRows = settings.VisibleRows;
         RefreshMinutes = settings.RefreshMinutes;
         OnlyDiscounted = settings.OnlyDiscounted;
+        OpenInBrowser = settings.OpenInBrowser;
         Notifications = settings.Notifications;
         StartWithWindows = startup.IsEnabled;
         _initialized = true;
@@ -70,6 +71,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _onlyDiscounted;
+
+    [ObservableProperty]
+    private bool _openInBrowser;
 
     [ObservableProperty]
     private bool _notifications = true;
@@ -134,6 +138,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         updated.VisibleRows = VisibleRows;
         updated.RefreshMinutes = RefreshMinutes;
         updated.OnlyDiscounted = OnlyDiscounted;
+        updated.OpenInBrowser = OpenInBrowser;
         updated.Notifications = Notifications;
         updated.Normalize();
 
@@ -165,6 +170,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         target.VisibleRows = source.VisibleRows;
         target.RefreshMinutes = source.RefreshMinutes;
         target.OnlyDiscounted = source.OnlyDiscounted;
+        target.OpenInBrowser = source.OpenInBrowser;
         target.Notifications = source.Notifications;
     }
 }

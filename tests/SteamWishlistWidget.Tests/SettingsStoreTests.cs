@@ -32,6 +32,19 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void OpenInBrowser_DefaultsToDetailsForLegacySettings_AndPersistsChoice()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(ConfigPath, """{"Theme":"Light"}""");
+        var store = new SettingsStore(ConfigPath, _protector);
+        var settings = store.Load();
+        Assert.False(settings.OpenInBrowser);
+        settings.OpenInBrowser = true;
+        store.Save(settings);
+        Assert.True(new SettingsStore(ConfigPath, _protector).Load().OpenInBrowser);
+    }
+
+    [Fact]
     public void Save_EncryptsSteamId_AndLoadRestoresIt()
     {
         var settings = new AppSettings { SteamId = SteamId, Theme = ThemeNames.Light, VisibleRows = 8 };

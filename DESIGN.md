@@ -56,16 +56,18 @@ Valores de oito dígitos usam AARRGGBB. Aplique as cores com `DynamicResource`. 
 
 [Ver captura das configurações com o seletor aberto](docs/settings.png)
 
-## Detalhes do jogo — proposta aprovada, ainda não implementada
+## Detalhes do jogo
 
-Janela independente com a mesma paleta do widget. A largura inicial do mockup é 420 e deve ser validada na implementação. A preferência de clique permite manter a abertura direta na loja.
+A [janela de detalhes](src/SteamWishlistWidget/Views/GameDetailsWindow.axaml) abre sem bloquear a lista. O painel tem largura 420, com 16 de margem de cada lado. A janela mede 452 × 760 e limita a altura à área útil do monitor. O conteúdo central tem rolagem. No tema Vidro, use a superfície opaca das configurações.
 
-1. Cabeçalho com título e fechar. Galeria com capa, miniaturas e navegação anterior/próxima. Preserve a proporção das imagens.
+1. Arraste pelo título e feche pelo botão ou com Esc. Na galeria, preserve a proporção da capa e das capturas. Mostre miniaturas, contador e navegação quando houver mais de uma imagem. As setas horizontais percorrem a galeria ou as abas conforme o foco.
 2. Nome em Exo 2 SemiBold, desenvolvedora e data. Mantenha suporte a controle e sistemas compatíveis visíveis ao trocar de aba. Diferencie suporte total, parcial e informação ausente.
 3. Abas em JetBrains Mono. **Visão geral** reúne avaliações, descrição e marcadores. **Recursos** reúne idiomas, modos de jogo, conquistas e nuvem. **Requisitos** mostra mínimos por sistema quando disponíveis.
 4. Rodapé com preço final e **Abrir na Steam**. Mostre desconto, preço original, economia e prazo somente quando conhecidos. Não confunda dado ausente com falta de suporte.
 
-Os dados disponíveis, a reprodução de trailers e o comportamento em falhas precisam de validação na [etapa de detalhes](docs/ROADMAP.md). A compatibilidade do jogo com Linux ou macOS é independente do suporte do próprio widget.
+Se a oferta mudou ou venceu ao consultar os detalhes, oriente a conferir o preço na Steam. Em falhas parciais, preserve os dados recebidos e permita tentar de novo. Mantenha o acesso à loja mesmo sem detalhes. A compatibilidade do jogo com Linux ou macOS é independente do suporte do próprio widget.
+
+[Ver captura da janela no tema Escuro](docs/game-details.png)
 
 ## Conferência visual
 
