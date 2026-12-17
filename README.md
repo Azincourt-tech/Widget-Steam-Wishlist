@@ -6,22 +6,48 @@
 
 **Sua lista de desejos da Steam na área de trabalho do Windows, com as promoções sempre no topo.**
 
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
-![Steam](https://img.shields.io/badge/Steam-lista%20de%20desejos-171A21?logo=steam&logoColor=white)
-![Grátis](https://img.shields.io/badge/pre%C3%A7o-gr%C3%A1tis-30D158)
-![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)
+[![Versão em desenvolvimento](https://img.shields.io/badge/vers%C3%A3o-1.0.0%20em%20desenvolvimento-59636e)](Directory.Build.props)
+[![Downloads no GitHub](https://img.shields.io/badge/downloads-GitHub%20Releases-2563eb)](https://github.com/Azincourt-tech/Widget-Steam-Wishlist/releases)
+[![CI na develop](https://github.com/Azincourt-tech/Widget-Steam-Wishlist/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Azincourt-tech/Widget-Steam-Wishlist/actions/workflows/ci.yml?query=branch%3Adevelop)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+
+<!-- Na primeira release, substitua os dois primeiros selos pelos dinâmicos abaixo.
+[![Versão publicada](https://img.shields.io/github/v/release/Azincourt-tech/Widget-Steam-Wishlist?label=vers%C3%A3o)](https://github.com/Azincourt-tech/Widget-Steam-Wishlist/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Azincourt-tech/Widget-Steam-Wishlist/total?label=downloads)](https://github.com/Azincourt-tech/Widget-Steam-Wishlist/releases)
+-->
+
+![Windows 10 ou 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+![Avalonia 12](https://img.shields.io/badge/Avalonia-12-6746ef)
+[![Linux no planejamento](https://img.shields.io/badge/Linux-planejado-59636e)](docs/ROADMAP.md#-suporte-a-linux)
+
+[**Baixar**](#baixar) · [Primeiros passos](#primeiros-passos) · [Temas](#temas) · [Perguntas frequentes](#perguntas-frequentes) · [Guia técnico](docs/CONTRIBUTING.md)
 
 <img src="docs/widget-dark.png" alt="Widget no tema escuro" width="340" />
 &nbsp;&nbsp;
-<img src="docs/widget-light.png" alt="Widget no tema claro" width="340" />
-
-[**⬇️ Baixar a versão mais recente**](../../releases/latest)
+<img src="docs/widget-cyberpunk.png" alt="Widget no tema Cyberpunk 2077" width="340" />
 
 </div>
 
 ---
 
-## ✨ Recursos
+## Baixar
+
+O widget é gratuito e requer **Windows 10 versão 2004 (build 19041) ou posterior, ou Windows 11**, em um computador x64.
+
+Ainda não há um executável publicado. Para testar agora, siga o [guia para rodar pelo código](docs/CONTRIBUTING.md#primeiros-passos). O [modo demonstração](docs/CONTRIBUTING.md#modo-demonstração) permite explorar os temas e os detalhes sem informar seu perfil.
+
+Quando a primeira versão estiver disponível, abra [Releases](https://github.com/Azincourt-tech/Widget-Steam-Wishlist/releases), baixe `SteamWishlistWidget-v<versão>-win-x64.exe` e abra o arquivo com dois cliques. O executável já inclui o .NET.
+
+> Guarde o arquivo em uma pasta fixa, como `C:\Apps\SteamWishlistWidget`, **antes de ativar Iniciar com o Windows**. Se mover o arquivo depois, o Windows continuará procurando no caminho antigo.
+
+## Primeiros passos
+
+1. Na Steam, acesse **Perfil → Editar perfil → Configurações de privacidade**. Para o widget conseguir ler a lista, **Detalhes do jogo** precisa estar em **Público**. Essa opção também torna outras informações sobre seus jogos públicas.
+2. Copie o endereço da página do seu perfil Steam e cole no widget. Você também pode usar o SteamID64.
+3. Clique em **Conectar**. Em **Mais ações (⋯) → Configurações**, confira se o país da loja corresponde ao da sua conta.
+
+## Recursos
 
 | | |
 |---|---|
@@ -34,44 +60,25 @@
 | 🔄 **Atualização automática** | A cada 15 min, 30 min, 1 h ou 3 h |
 | 🔔 **Aviso de promoção** | Notificação do Windows quando um jogo da lista entra em promoção |
 | 🚀 **Inicia com o Windows** | Opcional |
-| 🔒 **Sem login** | Não pede senha nem conta; só o link do seu perfil |
+| 🔒 **Sem login** | Acesso à lista pública pelo link do perfil ou SteamID64 |
 
 ---
 
-<details>
-<summary><b>Ver os três temas inspirados em jogos</b></summary>
+## Temas
+
+Abra **Configurações → Tema** para experimentar as seis opções. A prévia muda na hora. Use **Salvar** para manter o tema ou **Cancelar** para voltar ao anterior.
+
+| Escuro | Claro | Vidro |
+|---|---|---|
+| ![Escuro](docs/widget-dark.png) | ![Claro](docs/widget-light.png) | ![Vidro](docs/widget-glass.png) |
 
 | Cyberpunk 2077 | Baldur’s Gate 3 | GTA VI |
 |---|---|---|
 | ![Cyberpunk 2077](docs/widget-cyberpunk.png) | ![Baldur’s Gate 3](docs/widget-baldurs-gate.png) | ![GTA VI](docs/widget-gta-vi.png) |
 
-</details>
+As capturas usam o modo demonstração. No tema Vidro, o efeito de transparência depende do fundo da área de trabalho.
 
-## 📥 Instalação
-
-1. Baixe o arquivo `SteamWishlistWidget-v<versão>-win-x64.exe` na página de [**Releases**](../../releases/latest)
-2. Coloque o arquivo numa pasta fixa, por exemplo `C:\Apps\SteamWishlistWidget`
-3. Abra com dois cliques
-
-Não precisa instalar mais nada.
-
-> **O Windows mostrou "O Windows protegeu o computador"?**
-> Isso acontece com programas que não têm assinatura digital paga. Clique em **Mais informações → Executar assim mesmo**.
-
----
-
-## 🚀 Primeiro uso
-
-1. Deixe sua lista de desejos **pública** na Steam:
-   **Perfil → Editar perfil → Configurações de privacidade → Detalhes do jogo → Público**
-2. Abra o widget e cole o link do seu perfil:
-   - `https://steamcommunity.com/id/seunome`
-   - ou `https://steamcommunity.com/profiles/76561190000000001`
-
-   (os links acima são só exemplos; use o do seu perfil)
-3. Clique em **Conectar**
-
-### Como usar
+## Como usar
 
 - **Arraste** o widget por qualquer parte para mudar de lugar
 - Use o cabeçalho para **atualizar**, **minimizar** ou abrir **Mais ações (⋯)** para configurar, fixar ou fechar
@@ -89,18 +96,13 @@ Use as miniaturas para explorar as imagens. O suporte a controle e os sistemas c
 
 Use ← e → com o foco na galeria ou nas abas. Pressione Esc para fechar a janela. Para acessar a loja, escolha **Abrir na Steam**. Se preferir ir direto para a loja ao clicar no jogo, selecione **Configurações → Ao clicar em um jogo → Abrir na loja** e salve.
 
-<details>
-<summary><b>Ver a janela de detalhes em modo demonstração</b></summary>
-
-<img src="docs/game-details.png" alt="Galeria, compatibilidade e preço de um jogo com dados de demonstração" width="420" />
-
-</details>
+| Detalhes do jogo | Configurações |
+|---|---|
+| <img src="docs/game-details.png" alt="Galeria, compatibilidade e oferta de um jogo de demonstração" width="360" /> | <img src="docs/settings.png" alt="Configurações com o seletor de temas aberto" width="360" /> |
 
 ---
 
 ## ⚙️ Configurações
-
-<img src="docs/settings.png" alt="Tela de configurações" width="360" align="right" />
 
 Abra **Mais ações (⋯) → Configurações** ou clique com o botão direito e escolha **Configurações**.
 
@@ -109,19 +111,13 @@ Abra **Mais ações (⋯) → Configurações** ou clique com o botão direito e
 | **Tema** | Escuro, Claro, Vidro, Cyberpunk 2077, Baldur’s Gate 3 e GTA VI |
 | **Ao clicar em um jogo** | Ver detalhes (padrão) ou Abrir na loja |
 | **Perfil Steam** | Link do perfil ou SteamID64 |
-| **Idioma** | Português, English, Español |
+| **Idioma da loja** | Português, English, Español |
 | **País da loja** | Selecione o país pelo nome ou sigla |
 | **Jogos visíveis** | 3, 5, 8, 10 ou 15 antes da rolagem |
 | **Atualizar a cada** | 15 min, 30 min, 1 h, 3 h |
-| **Só promoções** | Esconde os jogos sem desconto |
+| **Mostrar só promoções** | Esconde os jogos sem desconto |
 | **Iniciar com o Windows** | Liga ou desliga |
-| **Avisar quando um jogo entrar em promoção** | Liga ou desliga (vem ligado) |
-
-O tema muda na hora enquanto você escolhe; **Cancelar** volta ao anterior.
-
-O aviso de promoção vem na próxima atualização da lista depois que o desconto começa. Jogos que já estavam em promoção quando o widget abriu não geram aviso. As notificações respeitam o **Não incomodar** do Windows.
-
-<br clear="right" />
+| **Avisar sobre novas promoções** | Liga ou desliga (vem ligado) |
 
 ---
 
@@ -133,7 +129,25 @@ O aviso de promoção vem na próxima atualização da lista depois que o descon
 
 ---
 
-## ❓ Problemas comuns
+## Perguntas frequentes
+
+<details>
+<summary><b>Posso abrir a loja diretamente ao clicar em um jogo?</b></summary>
+
+Sim. Em **Configurações → Ao clicar em um jogo**, escolha **Abrir na loja** e clique em **Salvar**.
+</details>
+
+<details>
+<summary><b>Por que não recebi um aviso de promoção?</b></summary>
+
+O widget avisa quando detecta um novo desconto ao atualizar a lista. Jogos que já estavam em promoção ao abrir o widget não geram aviso. Confira **Avisar sobre novas promoções** nas configurações e o modo **Não incomodar** do Windows.
+</details>
+
+<details>
+<summary><b>Por que alguns detalhes do jogo não aparecem?</b></summary>
+
+Se a consulta à Steam falhar, clique em **Tentar novamente**. Você também pode usar **Abrir na Steam** para consultar a página do jogo. Alguns jogos não informam todos os requisitos ou o nível de suporte a controle.
+</details>
 
 <details>
 <summary><b>"Lista de desejos vazia ou privada"</b></summary>
@@ -144,7 +158,7 @@ A Steam só mostra a lista de desejos se os **detalhes do jogo** do perfil estiv
 <details>
 <summary><b>"Perfil não encontrado"</b></summary>
 
-Confira o link. Ele deve ser do tipo `steamcommunity.com/id/seunome` ou `steamcommunity.com/profiles/76561190000000001` (exemplo). Você encontra o seu abrindo seu perfil na Steam e copiando o endereço.
+Abra seu perfil na Steam e copie o endereço da página do perfil. Confira se o endereço colado é o do perfil, pois o link da lista de desejos não identifica a conta no widget.
 </details>
 
 <details>

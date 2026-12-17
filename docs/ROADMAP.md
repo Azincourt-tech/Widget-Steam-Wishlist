@@ -14,7 +14,6 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 
 | Ideia | Dificuldade | Bom para começar |
 |---|---|---|
-| [README mais completo](#-readme-mais-completo) 🔁 | 🟢 | ✅ |
 | [Abrir links pelo serviço do sistema](#-abrir-links-pelo-serviço-do-sistema) 🔁 | 🟢 | ✅ |
 | [Novos idiomas e países da loja](#-novos-idiomas-e-países-da-loja) | 🟢 | ✅ |
 | [Filtro por preço máximo](#-filtro-por-preço-máximo) | 🟢 | ✅ |
@@ -29,20 +28,6 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 | [Login com a Steam](#-login-com-a-steam-em-estudo) | 🔴 | em estudo |
 
 O suporte a Linux fica por último.
-
----
-
-## 📄 README mais completo
-
-**Dificuldade:** 🟢 fácil · 🔁 Ai Usage
-
-**O que acrescentar**
-- **Selos** de versão, downloads e CI (apontando para `ci.yml` na `develop`), licença e tecnologias (.NET 10, Avalonia 12, Windows 10/11, "Linux em breve")
-- **Atalhos** no topo: Baixar · Primeiros passos · Perguntas frequentes · Guia técnico
-- **Tabela de imagens** com os seis temas, incluindo o **Vidro**, que hoje falta, e a tela de configurações (e os tamanhos, quando existirem). Sempre geradas no modo demonstração
-- **Versão mínima do Windows**: Windows 10 versão 2004 ou mais nova (o app compila para `net10.0-windows10.0.19041.0` por causa das notificações)
-- **Aviso:** guardar o `.exe` numa pasta fixa **antes** de ligar "Iniciar com o Windows", porque se o arquivo mudar de lugar o Windows não o encontra mais
-- Seção **Perguntas frequentes** no lugar de "Problemas comuns", juntando as dúvidas de uso e de erro
 
 ---
 
