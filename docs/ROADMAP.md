@@ -14,7 +14,6 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 
 | Ideia | Dificuldade | Bom para começar |
 |---|---|---|
-| [Novos idiomas e países da loja](#-novos-idiomas-e-países-da-loja) | 🟢 | ✅ |
 | [Filtro por preço máximo](#-filtro-por-preço-máximo) | 🟢 | ✅ |
 | [Mais testes e ferramentas de desenvolvimento](#-mais-testes-e-ferramentas-de-desenvolvimento) 🔁 | 🟢 | ✅ |
 | [Três tamanhos de widget](#-três-tamanhos-de-widget) 🔁 | 🟡 | |
@@ -27,21 +26,6 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 | [Login com a Steam](#-login-com-a-steam-em-estudo) | 🔴 | em estudo |
 
 O suporte a Linux fica por último.
-
----
-
-## 🌎 Novos idiomas e países da loja
-
-**Dificuldade:** 🟢 fácil
-
-Hoje a loja pode ser consultada em português, inglês e espanhol. A Steam aceita muitos outros idiomas (`french`, `german`, `japanese`...), que mudam o nome dos jogos e as capas regionais.
-
-**Como fazer**
-- Adicionar o código do idioma em `AppSettings.Languages`
-- Adicionar a opção em `Views/SettingsWindow.axaml`
-- A receita completa está no [CONTRIBUTING](CONTRIBUTING.md#adicionar-um-novo-idioma-da-loja)
-
-**Ponto de atenção:** o controle segmentado tem espaço para poucas opções. Com muitos idiomas, ele pode precisar virar uma lista suspensa.
 
 ---
 

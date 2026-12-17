@@ -111,8 +111,8 @@ Abra **Mais ações (⋯) → Configurações** ou clique com o botão direito e
 | **Tema** | Escuro, Claro, Vidro, Cyberpunk 2077, Baldur’s Gate 3 e GTA VI |
 | **Ao clicar em um jogo** | Ver detalhes (padrão) ou Abrir na loja |
 | **Perfil Steam** | Link do perfil ou SteamID64 |
-| **Idioma da loja** | Português, English, Español |
-| **País da loja** | Selecione o país pelo nome ou sigla |
+| **Idioma da loja** | 30 idiomas, incluindo português do Brasil (padrão) e de Portugal. A escolha muda os dados consultados na Steam e a interface continua em português do Brasil. |
+| **País da loja** | Escolha o país ou território da consulta. O padrão é Brasil (BR). A Steam define a moeda e a disponibilidade de cada oferta. |
 | **Jogos visíveis** | 3, 5, 8, 10 ou 15 antes da rolagem |
 | **Atualizar a cada** | 15 min, 30 min, 1 h, 3 h |
 | **Mostrar só promoções** | Esconde os jogos sem desconto |

@@ -366,8 +366,11 @@ O workflow lê a versão, **para se a release `v<Version>` já existir** (é pre
 
 ### Adicionar um novo idioma da loja
 
-1. Adicione o código da Steam (ex.: `french`) em `AppSettings.Languages`
-2. Adicione a opção em `Views/SettingsWindow.axaml`
+1. Confira a coluna de códigos da API Steamworks na [tabela de idiomas](https://partner.steamgames.com/doc/store/localization/languages) e a presença no [seletor da loja](https://store.steampowered.com/?l=brazilian). Use o código longo, como `koreana` para coreano. Alguns idiomas disponíveis em jogos não aparecem na loja.
+2. Inclua o código e o nome em português em [StoreLocaleOptions.Languages](../src/SteamWishlistWidget.Core/Models/StoreLocaleOptions.cs). A lista das configurações e a validação em `AppSettings.Languages` usam esse catálogo. Preserve os códigos já salvos, inclusive `brazilian`, `english` e `latam`.
+3. Atualize os [testes de idioma e país](../tests/SteamWishlistWidget.Tests/StoreLocaleOptionsTests.cs) e confira a seleção em `--demo`.
+
+Para países e territórios, compare as regiões do .NET com o [seletor público da Steam](https://store.steampowered.com/join/?l=brazilian). Complete as lacunas em `StoreLocaleOptions.Countries` sem substituir os nomes do sistema. Mantenha selecionável a sigla de duas letras já salva. A lista de regiões varia conforme o sistema e a presença de uma sigla não garante ofertas nem uma moeda específica.
 
 ## Padrões de código
 
