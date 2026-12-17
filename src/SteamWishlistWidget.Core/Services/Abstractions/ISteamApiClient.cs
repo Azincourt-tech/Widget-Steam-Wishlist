@@ -9,4 +9,6 @@ public interface ISteamApiClient
 
     /// <summary>Lista de desejos já com preços e ordenada.</summary>
     Task<List<GameDeal>> GetWishlistDealsAsync(AppSettings settings, CancellationToken ct = default);
+
+    Task<GameDetails> GetGameDetailsAsync(int appId, string language, string countryCode, CancellationToken ct = default);
 }

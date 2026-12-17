@@ -4,6 +4,8 @@ Este documento explica como o **Steam Wishlist Widget** funciona por dentro e co
 
 ## Sumário
 
+- [Delegação e revisão no Codex](AGENTES-CODEX.md)
+- [Guia de design e componentes](../DESIGN.md)
 - [O que aceitamos](#o-que-aceitamos)
 - [Requisitos](#requisitos)
 - [Primeiros passos](#primeiros-passos)
@@ -88,7 +90,7 @@ dotnet run --project src/SteamWishlistWidget -- --demo --theme=Light
 | Opção | Efeito |
 |---|---|
 | `--demo` | Usa uma lista fixa de jogos de exemplo, com preços e SteamID fictícios (`Services/Demo/`). Não lê nem grava o `config.json`, não mexe no registro e não chama a API da lista de desejos. Pode rodar junto com o widget normal. |
-| `--theme=Dark\|Light\|Glass` | Tema inicial do modo demonstração |
+| `--theme=Dark\|Light\|Glass\|Cyberpunk\|BaldursGate\|GtaVI` | Tema inicial do modo demonstração |
 
 > 📸 As imagens do README (`docs/*.png`) devem ser geradas no modo demonstração. Nunca use prints com o seu perfil ou a sua lista de desejos reais.
 
@@ -105,15 +107,17 @@ SteamWishlistWidget/
 │   ├── SteamWishlistWidget.Core/        Núcleo: roda em qualquer sistema, sem interface
 │   │   ├── StartupOptions.cs            Opções de linha de comando (--demo, --theme)
 │   │   ├── Constants/                   Endereços da Steam e caminhos do app
-│   │   ├── Models/                      AppSettings (com validação), GameDeal, ThemeNames
+│   │   ├── Models/                      AppSettings, GameDeal, GameDetails, ThemeNames
 │   │   ├── ViewModels/
 │   │   │   ├── WidgetViewModel.cs       Estado e ações do widget (lista, fixar, minimizar...)
+│   │   │   ├── GameDetailsViewModel.cs  Galeria, carregamento e oferta do jogo selecionado
 │   │   │   └── SettingsViewModel.cs     Estado e validação da tela de configurações
 │   │   └── Services/
 │   │       ├── Abstractions/            Interfaces (Steam, config, timer, criptografia, telas, notificações...)
 │   │       ├── Demo/                    Serviços com dados fictícios para o modo demonstração
 │   │       ├── Security/                WindowsDataProtector (DPAPI)
 │   │       ├── SteamApiClient.cs        Chamadas às APIs da Steam e leitura das respostas
+│   │       ├── SteamApiClient.Details.cs Consultas e cache dos detalhes de um jogo
 │   │       ├── SteamIdParser.cs         Entende link do perfil, /id/nome ou SteamID64
 │   │       ├── WishlistSorter.cs        Promoções primeiro, depois mais baratos
 │   │       ├── SettingsStore.cs         Lê e grava o config.json (atômico, validado)
@@ -124,14 +128,14 @@ SteamWishlistWidget/
 │   └── SteamWishlistWidget/             Interface em Avalonia
 │       ├── Program.cs                   Ponto de entrada: cópia única e erros globais
 │       ├── App.axaml(.cs)               Monta os serviços (composition root) e aplica o tema
-│       ├── Assets/                      icon.ico (ícone do .exe e das janelas) e Fonts/ (JetBrains Mono embutida)
+│       ├── Assets/                      icon.ico (ícone do .exe e das janelas) e Fonts/ (JetBrains Mono e Exo 2 embutidas)
 │       ├── Controls/RemoteImage.cs      Carrega as capas dos jogos da internet
 │       ├── Converters/                  Conversores de binding (ex.: RadioButton ↔ valor)
 │       ├── Platform/                    Escolha da implementação por sistema e timer da interface
 │       │   └── Windows/                 Registro (iniciar com o Windows), notificações e cantos da janela (DWM)
 │       ├── Styles/                      Controls.axaml (estilos) e Icons.axaml (ícones vetoriais)
-│       ├── Themes/                      Dark.axaml, Light.axaml, Glass.axaml, ThemeManager e ThemeService
-│       └── Views/                       MainWindow, SettingsWindow e DialogService
+│       ├── Themes/                      Paletas, ThemeOption, ThemeManager e ThemeService
+│       └── Views/                       MainWindow, SettingsWindow, GameDetailsWindow e DialogService
 └── tests/SteamWishlistWidget.Tests/     Testes do núcleo (rodam em Windows e Linux)
     ├── Fakes/                           Versões falsas dos serviços (sem internet, disco ou registro)
     ├── ViewModels/                      Testes dos ViewModels
@@ -170,6 +174,7 @@ Quando um ViewModel precisa de algo da tela, ele expõe uma propriedade ou um ev
 - `IsCollapsed`: a View troca entre painel e ícone e mantém a borda no lugar
 - `Theme`: a View ajusta a margem da sombra e o efeito vidro
 - `IDialogService.ShowSettingsAsync`: abre a tela de configurações sem o ViewModel conhecer a janela
+- `IDialogService.ShowGameDetails` abre uma única janela de detalhes sem bloquear a lista. Com `AppSettings.OpenInBrowser` ligado, o widget chama `IStoreLauncher` diretamente
 - `IUiTimer`: dispara a atualização automática na thread da interface
 
 ## Fluxo de funcionamento
@@ -210,6 +215,8 @@ Todas são públicas, sem API key. Os endereços ficam em `Constants/SteamEndpoi
 |---|---|---|
 | `IWishlistService/GetWishlist/v1` | AppIDs da lista de desejos pelo SteamID | `SteamApiClient.ParseWishlistAppIds` |
 | `IStoreBrowseService/GetItems/v1` | Nome, preço, desconto e imagens, no país e idioma escolhidos | `SteamApiClient.ParseStoreItems` |
+| `IStoreBrowseService/GetItems/v1` (um jogo) | Galeria, avaliações, descrição, plataformas e oferta | `SteamApiClient.ParseGameDetails` |
+| `store.steampowered.com/api/appdetails` | Dados complementares da loja, como requisitos, idiomas, conquistas e gêneros | `SteamApiClient.ParseGameDetails` |
 | `steamcommunity.com/id/<nome>/?xml=1` | Converte link `/id/nome` em SteamID64 | `SteamApiClient.ParseSteamIdFromProfileXml` |
 
 Observações:
@@ -219,7 +226,16 @@ Observações:
 - As imagens são montadas a partir de `asset_url_format` e só são aceitas se apontarem para os servidores de imagem da Steam.
 - A leitura das respostas fica em métodos **estáticos**, separada do acesso à internet, para ser testada com JSON/XML de exemplo.
 
+### Detalhes sob demanda
+
+Ao abrir a janela, [SteamApiClient.Details.cs](../src/SteamWishlistWidget.Core/Services/SteamApiClient.Details.cs) consulta as duas fontes em paralelo, com prazo comum de 8 segundos. As consultas usam o AppID, o idioma e o país da loja. Fechar a janela cancela a operação. O cache em memória guarda até 32 respostas completas por 3 minutos, separadas por jogo, idioma e país.
+
+Se uma fonte falhar, a janela mostra os dados da outra e permite nova tentativa imediata. Se ambas falharem, a oferta da lista e o botão de acesso à loja continuam disponíveis. A economia só aparece quando os valores das duas fontes coincidem em BRL, USD ou EUR e a oferta confere com a lista. O prazo aparece no horário local.
+
 ## Temas e estilos
+
+- **Tipografia**: use `UiFont` (Exo 2) para nomes, textos e controles e `MonoFont` (JetBrains Mono) para títulos, seções, preços e indicadores. O painel tem 376 px e cada linha usa `WidgetViewModel.RowHeight` (46 px).
+- **Prévia**: o seletor em duas colunas usa `ThemeOption.All`. `ThemeManager.Applied` sincroniza o desfoque e as margens da janela principal durante a prévia e ao cancelar.
 
 - **Cores**: cada tema é um `ResourceDictionary` em `Themes/` com as mesmas chaves (`TextMain`, `PanelBackground`, `Accent`...). `Glass.axaml` reaproveita o `Dark.axaml` e só troca o fundo do painel.
 - **Troca de tema**: `ThemeManager.Apply` adiciona o dicionário do tema em `Application.Resources.MergedDictionaries` (e remove o anterior) e ajusta a variante clara/escura dos controles padrão do Fluent. Por isso as cores devem ser usadas sempre com `{DynamicResource ...}`.
@@ -227,7 +243,7 @@ Observações:
 - **Capas dos jogos**: o Avalonia não carrega imagens da internet sozinho; `Controls/RemoteImage.cs` faz isso (`ctl:RemoteImage.Url="{Binding ImageUrl}"`), com cache em memória e só de servidores da Steam.
 - **Efeito vidro**: `TransparencyLevelHint = AcrylicBlur` do Avalonia. No Windows, o tema Vidro liga a moldura "só borda" do sistema (`WindowDecorations.BorderOnly`), que arredonda os cantos com o raio nativo do Windows 11 (8 px) e corta o desfoque nessa curva; `Platform/Windows/WindowsCorners.cs` desliga o contorno claro do sistema.
 
-> ⚠️ O desfoque do Windows cobre o retângulo inteiro da janela e ignora cantos desenhados pela interface. O único recorte que ele respeita é o arredondamento nativo da moldura. Por isso, no tema Vidro, o painel usa `WindowsCorners.SystemCornerRadius` (8 px) em vez dos 20 px dos outros temas. Para conferir os cantos, coloque o widget sobre um fundo listrado: um fundo liso desfocado continua igual e esconde o problema.
+> ⚠️ O desfoque do Windows cobre o retângulo inteiro da janela e ignora cantos desenhados pela interface. O único recorte que ele respeita é o arredondamento nativo da moldura. Por isso, no tema Vidro, o painel usa `WindowsCorners.SystemCornerRadius` (8 px) em vez dos 18 px dos outros temas. Para conferir os cantos, coloque o widget sobre um fundo listrado: um fundo liso desfocado continua igual e esconde o problema.
 
 > ⚠️ O Avalonia compila os `ResourceInclude` do XAML, e eles deixam de ser identificáveis depois. Por isso o tema não é declarado no `App.axaml`: o `ThemeManager` guarda a referência do dicionário que ele mesmo adicionou.
 
@@ -285,7 +301,7 @@ O que já está coberto:
 - Ordenação da lista (`WishlistSorterTests`)
 - Quais jogos entraram em promoção entre duas leituras (`SaleAlertTrackerTests`)
 - Criptografia, migração e validação das configurações (`SettingsStoreTests`)
-- ViewModels: carregar a lista, erro de rede, conectar perfil, fixar, minimizar, abrir a loja, avisar promoções novas, salvar e cancelar configurações
+- ViewModels: carregar a lista, erro de rede, conectar perfil, fixar, minimizar, abrir detalhes ou loja, navegar pela galeria, repetir consultas, avisar promoções novas, salvar e cancelar configurações
 
 Toda mudança de comportamento deve vir com teste.
 
@@ -341,7 +357,7 @@ O workflow lê a versão, **para se a release `v<Version>` já existir** (é pre
 
 1. Crie `Themes/NomeDoTema.axaml` com todas as chaves de cor
 2. Adicione o nome em `Core/Models/ThemeNames.cs` (incluindo em `Normalize`)
-3. Adicione a opção no segmentado de tema em `Views/SettingsWindow.axaml`
+3. Adicione o nome e as cores da amostra em `Themes/ThemeOption.cs`
 
 ### Adicionar um novo idioma da loja
 
@@ -366,7 +382,7 @@ O workflow lê a versão, **para se a release `v<Version>` já existir** (é pre
    dotnet build SteamWishlistWidget.sln
    dotnet test SteamWishlistWidget.sln
    ```
-5. Abra o widget e confira a mudança na tela, nos três temas se mexeu em visual
+5. Abra o widget e confira a mudança na tela, nos seis temas se mexeu em visual
 6. Abra um pull request **para a `develop`**. O modelo de PR já traz um checklist; preencha o que mudou, por quê e, se for visual, prints do modo demonstração.
 
 ## Depuração

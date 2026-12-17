@@ -9,7 +9,12 @@ internal sealed class FakeSteamApiClient : ISteamApiClient
     public List<GameDeal> Deals { get; set; } = [];
     public Exception? WishlistError { get; set; }
     public Func<string, string> Resolve { get; set; } = input => input;
+    public Func<int, string, string, CancellationToken, Task<GameDetails>> Details { get; set; } =
+        (_, _, _, _) => Task.FromResult(new GameDetails());
     public int WishlistCalls { get; private set; }
+
+    public Task<GameDetails> GetGameDetailsAsync(int appId, string language, string countryCode, CancellationToken ct = default) =>
+        Details(appId, language, countryCode, ct);
 
     public Task<string> ResolveSteamIdAsync(string input, CancellationToken ct = default) =>
         Task.FromResult(Resolve(input));
@@ -60,8 +65,12 @@ internal sealed class FakeDialogService : IDialogService
 {
     /// <summary>O que o "usuário" faz na tela de configurações.</summary>
     public Func<AppSettings, bool> OnShowSettings { get; set; } = _ => false;
+    public List<(GameDeal Deal, string Language, string CountryCode)> DetailsOpened { get; } = [];
 
     public Task<bool> ShowSettingsAsync(AppSettings settings) => Task.FromResult(OnShowSettings(settings));
+
+    public void ShowGameDetails(GameDeal deal, string language, string countryCode) =>
+        DetailsOpened.Add((deal, language, countryCode));
 }
 
 /// <summary>Temporizador que nunca dispara sozinho; o teste controla.</summary>

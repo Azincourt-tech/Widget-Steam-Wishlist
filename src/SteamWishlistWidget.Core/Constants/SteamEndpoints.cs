@@ -7,6 +7,7 @@ public static class SteamEndpoints
 {
     public const string Wishlist = "https://api.steampowered.com/IWishlistService/GetWishlist/v1/";
     public const string StoreItems = "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/";
+    public const string AppDetails = "https://store.steampowered.com/api/appdetails";
     public const string CommunityVanityProfile = "https://steamcommunity.com/id/{0}/?xml=1";
     public const string CommunityProfile = "https://steamcommunity.com/profiles/{0}";
     public const string StoreApp = "https://store.steampowered.com/app/{0}";

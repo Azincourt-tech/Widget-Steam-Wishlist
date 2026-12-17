@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.IO;
 using System.Net.Http;
 using Avalonia;
@@ -19,8 +18,16 @@ public static class RemoteImage
     public static readonly AttachedProperty<string?> UrlProperty =
         AvaloniaProperty.RegisterAttached<Image, string?>("Url", typeof(RemoteImage));
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 4 * 1024 * 1024 };
-    private static readonly ConcurrentDictionary<string, Task<Bitmap?>> Cache = new();
+    private static readonly HttpClient Http = new(new HttpClientHandler { AllowAutoRedirect = false })
+    {
+        Timeout = TimeSpan.FromSeconds(20),
+        MaxResponseContentBufferSize = 4 * 1024 * 1024,
+    };
+
+    // As alterações da propriedade e suas continuações ocorrem na thread da interface.
+    // A capa principal e a miniatura compartilham o download. Limite a retenção de galerias antigas.
+    private const int CacheLimit = 64;
+    private static readonly Dictionary<string, (Task<Bitmap?> Image, long Used)> Cache = new();
 
     static RemoteImage() => UrlProperty.Changed.AddClassHandler<Image>(OnUrlChanged);
 
@@ -36,7 +43,16 @@ public static class RemoteImage
 
         try
         {
-            var bitmap = await Cache.GetOrAdd(url, Download);
+            if (!Cache.TryGetValue(url, out var entry))
+            {
+                if (Cache.Count >= CacheLimit)
+                    Cache.Remove(Cache.MinBy(pair => pair.Value.Used).Key);
+                entry = (Download(url), 0);
+            }
+            Cache[url] = (entry.Image, Environment.TickCount64);
+            var bitmap = await entry.Image;
+            if (bitmap is null && Cache.TryGetValue(url, out var cached) && cached.Image == entry.Image)
+                Cache.Remove(url);
             // A linha pode ter sido reaproveitada para outro jogo enquanto a imagem baixava.
             if (GetUrl(image) == url)
                 image.Source = bitmap;
@@ -58,7 +74,6 @@ public static class RemoteImage
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or ArgumentException or IOException)
         {
             // Sem capa: o espaço fica com o fundo neutro.
-            Cache.TryRemove(url, out _);
             return null;
         }
     }
@@ -66,5 +81,6 @@ public static class RemoteImage
     private static bool IsTrusted(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri)
         && uri.Scheme == Uri.UriSchemeHttps
+        && uri.IsDefaultPort && uri.UserInfo.Length == 0
         && SteamEndpoints.TrustedImageHosts.Contains(uri.Host);
 }

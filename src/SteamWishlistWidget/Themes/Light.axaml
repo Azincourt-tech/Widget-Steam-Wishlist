@@ -9,14 +9,18 @@
     <SolidColorBrush x:Key="CardBackground" Color="#FFFFFFFF" />
 
     <SolidColorBrush x:Key="TextMain" Color="#FF1D1D1F" />
-    <SolidColorBrush x:Key="TextDim" Color="#FF6E6E73" />
+    <SolidColorBrush x:Key="TextDim" Color="#FF5C5C65" />
     <SolidColorBrush x:Key="Hairline" Color="#17000000" />
     <SolidColorBrush x:Key="HoverFill" Color="#0D000000" />
 
-    <SolidColorBrush x:Key="Accent" Color="#FF007AFF" />
-    <SolidColorBrush x:Key="Green" Color="#FF248A3D" />
-    <SolidColorBrush x:Key="GreenSoft" Color="#2434C759" />
-    <SolidColorBrush x:Key="Danger" Color="#FFFF3B30" />
+    <SolidColorBrush x:Key="Heading" Color="#1C1C1E" />
+    <SolidColorBrush x:Key="OnAccent" Color="White" />
+    <SolidColorBrush x:Key="Badge" Color="#30D158" />
+    <SolidColorBrush x:Key="OnBadge" Color="#082711" />
+    <SolidColorBrush x:Key="Accent" Color="#FF0065CC" />
+    <SolidColorBrush x:Key="Green" Color="#FF166A32" />
+    <SolidColorBrush x:Key="GreenSoft" Color="#FFE3F7EB" />
+    <SolidColorBrush x:Key="Danger" Color="#FFB32A21" />
 
     <SolidColorBrush x:Key="MenuBackground" Color="#F7F9F9F9" />
     <SolidColorBrush x:Key="MenuBorder" Color="#1F000000" />

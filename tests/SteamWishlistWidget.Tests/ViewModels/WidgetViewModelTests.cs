@@ -98,14 +98,34 @@ public class WidgetViewModelTests
     }
 
     [Fact]
-    public void OpenDeal_OpensStorePage()
+    public void OpenDeal_Default_UsesDetailsAndCurrentStoreRegion()
     {
-        var vm = Create(new AppSettings());
+        var vm = Create(new AppSettings { Language = "english", CountryCode = "US" });
+        var deal = Deal(570, 50);
+
+        vm.OpenDealCommand.Execute(deal);
+        vm.OpenDealCommand.Execute(null);
+
+        Assert.Equal((deal, "english", "US"), Assert.Single(_dialogs.DetailsOpened));
+        Assert.Empty(_launcher.Opened);
+    }
+
+    [Fact]
+    public async Task OpenDeal_AfterSavingBrowserPreference_OpensOnlyStorePage()
+    {
+        var vm = Create(new AppSettings { SteamId = SteamId });
+        _steam.Deals = [Deal(570, 0)];
+        await vm.InitializeAsync();
+        _dialogs.OnShowSettings = s => s.OpenInBrowser = true;
+        await vm.OpenSettingsCommand.ExecuteAsync(null);
 
         vm.OpenDealCommand.Execute(Deal(570, 0));
         vm.OpenDealCommand.Execute(null);
+        vm.Shutdown();
 
         Assert.Equal([570], _launcher.Opened);
+        Assert.Empty(_dialogs.DetailsOpened);
+        Assert.Equal(1, _steam.WishlistCalls);
     }
 
     [Fact]

@@ -38,8 +38,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- JetBrains Mono embutida no executável (licença SIL OFL 1.1) -->
+    <!-- JetBrains Mono e Exo 2 embutidas no executável (licença SIL OFL 1.1) -->
     <AvaloniaResource Include="Assets\Fonts\*.ttf" />
+    <AvaloniaResource Include="Assets\Fonts\Exo2-OFL.txt" />
     <!-- Ícone das janelas (o do .exe vem do ApplicationIcon) -->
     <AvaloniaResource Include="Assets\icon.ico" />
   </ItemGroup>

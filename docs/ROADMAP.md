@@ -15,23 +15,20 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 | Ideia | Dificuldade | Bom para começar |
 |---|---|---|
 | [README mais completo](#-readme-mais-completo) 🔁 | 🟢 | ✅ |
-| [Configurações arrastáveis por qualquer parte](#-configurações-arrastáveis-por-qualquer-parte) 🔁 | 🟢 | ✅ |
 | [Abrir links pelo serviço do sistema](#-abrir-links-pelo-serviço-do-sistema) 🔁 | 🟢 | ✅ |
 | [Novos idiomas e países da loja](#-novos-idiomas-e-países-da-loja) | 🟢 | ✅ |
-| [Novos temas](#-novos-temas) | 🟢 | ✅ |
 | [Filtro por preço máximo](#-filtro-por-preço-máximo) | 🟢 | ✅ |
 | [Mais testes e ferramentas de desenvolvimento](#-mais-testes-e-ferramentas-de-desenvolvimento) 🔁 | 🟢 | ✅ |
-| [Ajustes visuais a decidir](#-ajustes-visuais-a-decidir) 🔁 | 🟢 | aguarda decisão |
 | [Três tamanhos de widget](#-três-tamanhos-de-widget) 🔁 | 🟡 | |
 | [Mostrar até quando vai a promoção](#-mostrar-até-quando-vai-a-promoção) | 🟡 | |
 | [Melhorias de acessibilidade](#-melhorias-de-acessibilidade) | 🟡 | |
 | [Verificar e instalar atualizações](#-verificar-e-instalar-atualizações) | 🟡 | |
-| [Tela de detalhes do jogo](#-tela-de-detalhes-do-jogo) | 🔴 | |
+| [Trailers na galeria](#-trailers-na-galeria) | 🔴 | |
 | [Tradução da interface](#-tradução-da-interface) | 🔴 | |
 | [Suporte a Linux](#-suporte-a-linux) | 🔴 | |
 | [Login com a Steam](#-login-com-a-steam-em-estudo) | 🔴 | em estudo |
 
-**Ordem sugerida:** o README com as imagens novas (o ícone e as notificações já estão prontos), depois os tamanhos. Os itens pequenos podem entrar junto com qualquer um deles.
+O suporte a Linux fica por último.
 
 ---
 
@@ -42,21 +39,10 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 **O que acrescentar**
 - **Selos** de versão, downloads e CI (apontando para `ci.yml` na `develop`), licença e tecnologias (.NET 10, Avalonia 12, Windows 10/11, "Linux em breve")
 - **Atalhos** no topo: Baixar · Primeiros passos · Perguntas frequentes · Guia técnico
-- **Tabela de imagens** com os três temas, incluindo o **Vidro**, que hoje falta, e a tela de configurações (e os tamanhos, quando existirem). Sempre geradas no modo demonstração
+- **Tabela de imagens** com os seis temas, incluindo o **Vidro**, que hoje falta, e a tela de configurações (e os tamanhos, quando existirem). Sempre geradas no modo demonstração
 - **Versão mínima do Windows**: Windows 10 versão 2004 ou mais nova (o app compila para `net10.0-windows10.0.19041.0` por causa das notificações)
 - **Aviso:** guardar o `.exe` numa pasta fixa **antes** de ligar "Iniciar com o Windows", porque se o arquivo mudar de lugar o Windows não o encontra mais
 - Seção **Perguntas frequentes** no lugar de "Problemas comuns", juntando as dúvidas de uso e de erro
-
----
-
-## 🖱️ Configurações arrastáveis por qualquer parte
-
-**Dificuldade:** 🟢 fácil · 🔁 Ai Usage
-
-Hoje a janela de configurações só arrasta pelo título. No Ai Usage ela arrasta por qualquer parte (borda `Root`), menos sobre botões, interruptores, opções do segmentado e campos de texto.
-
-**Como fazer**
-- Em `Views/SettingsWindow.axaml.cs`, tratar o `PointerPressed` da borda externa com `handledEventsToo` e ignorar quando a origem for `Button`, `ToggleButton` (RadioButton e CheckBox herdam dele) ou `TextBox`, como já é feito no `MainWindow`
 
 ---
 
@@ -85,20 +71,6 @@ Hoje a loja pode ser consultada em português, inglês e espanhol. A Steam aceit
 - A receita completa está no [CONTRIBUTING](CONTRIBUTING.md#adicionar-um-novo-idioma-da-loja)
 
 **Ponto de atenção:** o controle segmentado tem espaço para poucas opções. Com muitos idiomas, ele pode precisar virar uma lista suspensa.
-
----
-
-## 🎨 Novos temas
-
-**Dificuldade:** 🟢 fácil
-
-Novos esquemas de cor além de Escuro, Claro e Vidro. Exemplos: um tema com as cores da própria Steam ou um tema de alto contraste.
-
-**Como fazer**
-- Criar `Themes/NomeDoTema.axaml` com **todas** as chaves de cor dos temas existentes
-- A receita completa está no [CONTRIBUTING](CONTRIBUTING.md#adicionar-um-novo-tema)
-
-**Ponto de atenção:** conferir o tema na tela principal, na tela de configurações e no menu de clique direito. Prints no modo demonstração (`--demo --theme=NomeDoTema`).
 
 ---
 
@@ -134,17 +106,6 @@ Mostrar só os jogos abaixo de um valor, por exemplo "só jogos abaixo de R$ 50"
 
 ---
 
-## 🎛️ Ajustes visuais a decidir
-
-**Dificuldade:** 🟢 fácil · 🔁 Ai Usage · **Aguarda decisão**
-
-No Ai Usage, estes dois pontos foram decisões explícitas do usuário. Aqui só entram se forem decididos de novo:
-
-- **Botões do cabeçalho sem dica (tooltip):** lá a dica atrapalhava o clique e foi removida (fica só o `AutomationProperties.Name`, para leitores de tela). Aqui os botões ainda mostram a dica.
-- **Alfinete "fixado" com destaque:** lá o alfinete fixado fica preenchido na cor `Accent` com fundo `AccentSoft` (classe `active` no `Button.icon`). Aqui foi pedido para não usar o azul; hoje ele só fica preenchido, na mesma cor dos outros ícones.
-
----
-
 ## 📐 Três tamanhos de widget
 
 **Dificuldade:** 🟡 média · 🔁 Ai Usage
@@ -170,7 +131,7 @@ Opção **Tamanho** nas configurações: pequeno, médio (o atual) e grande.
 
 **Dificuldade:** 🟡 média
 
-Exibir algo como "termina em 3 dias" nos jogos em promoção.
+Exibir algo como "termina em 3 dias" na lista principal. A janela de detalhes já mostra a data e a hora quando a loja informa o prazo.
 
 **Como fazer**
 - A resposta de `IStoreBrowseService/GetItems` já traz a data em `best_purchase_option.active_discounts[].discount_end_date` (timestamp Unix)
@@ -186,10 +147,9 @@ Exibir algo como "termina em 3 dias" nos jogos em promoção.
 
 **Dificuldade:** 🟡 média
 
-Os botões de ícone já têm `AutomationProperties.Name` para leitores de tela. Falta:
+A lista já aceita setas e Enter. Falta verificar com leitor de tela e ampliar o suporte a diferentes escalas.
 
-- **Linhas da lista:** `AutomationProperties.Name` em cada jogo (ex.: "Hades, 50% de desconto, R$ 36,99")
-- **Teclado:** navegar pela lista com as setas e abrir o jogo com Enter; hoje os botões do cabeçalho só aparecem com o mouse por cima
+- **Linhas da lista:** validar o anúncio de cada jogo com o Narrador (ex.: "Hades, 50% de desconto, R$ 36,99")
 - **Contraste:** revisar as cores de texto secundário (`TextDim`) no tema Vidro, que fica sobre fundos variados
 - **Tamanho do texto:** respeitar a configuração de tamanho de texto do Windows
 
@@ -231,46 +191,15 @@ Avisar quando existir uma versão nova do widget e, com a confirmação do usuá
 
 ---
 
-## 🎬 Tela de detalhes do jogo
+## 🎬 Trailers na galeria
 
-**Dificuldade:** 🔴 grande · **Viabilidade:** ✅ confirmada (trailer completo com ressalvas)
+**Dificuldade:** 🔴 grande
 
-Ao clicar num jogo, abrir uma tela do próprio widget com mais informações, em vez de abrir a loja no navegador. Uma opção nas configurações define o comportamento:
+A [janela de detalhes](../DESIGN.md#detalhes-do-jogo) já exibe a capa e as capturas. Falta decidir como oferecer trailers.
 
-- **Ao clicar num jogo:** `Abrir tela de detalhes` · `Abrir loja no navegador`
-
-**O que foi verificado**
-
-A API oficial que o widget já usa (`IStoreBrowseService/GetItems`) devolve tudo o que a tela precisa, só pedindo mais campos em `data_request`:
-
-| Pedido | Dados | Testado com Hades |
-|---|---|---|
-| `include_basic_info` | Descrição curta, desenvolvedoras, distribuidoras, franquia | ✅ |
-| `include_reviews` | % de avaliações positivas e o rótulo ("Extremamente positivas") | ✅ 97%, 287 mil avaliações |
-| `include_release` | Data de lançamento | ✅ |
-| `include_tag_count` | Tags populares (ação, roguelike...) | ✅ |
-| `include_screenshots` | Capturas de tela em tamanho médio e cheio | ✅ 11 imagens |
-| `include_trailers` | Trailers: prévia curta em **MP4/WebM** e trailer completo em **HLS/DASH** | ✅ 3 trailers |
-
-Sobre os trailers:
-- O Avalonia **não tem player de vídeo embutido**. A prévia curta (`microtrailer.mp4`, uns 3 MB) e o trailer completo precisam de uma biblioteca de vídeo.
-- O **trailer completo** só existe em streaming adaptativo (HLS `.m3u8` ou DASH `.mpd`). Opções:
-  1. **LibVLCSharp.Avalonia** (VLC embutido): toca MP4, HLS e DASH, em Windows e Linux. Adiciona uma dependência grande (bibliotecas do VLC, dezenas de MB).
-  2. Mostrar a capa e as capturas de tela, com um botão **Ver trailer na Steam**. Mais simples e sem dependência.
-- O endpoint não oficial `store.steampowered.com/api/appdetails` também traz requisitos de sistema e nota do Metacritic, mas tem limite de consultas mais rígido. Preferir o `GetItems` oficial.
-
-**Como fazer**
-1. `GameDetails` em `Core/Models` e `GetGameDetailsAsync(appId)` no `ISteamApiClient`, com a leitura em método estático testável (como os outros)
-2. `GameDetailsViewModel` e `Views/GameDetailsWindow.axaml`, com o mesmo visual e temas do widget
-3. Conteúdo sugerido: capa grande, nome, preço/desconto, avaliações, descrição, tags, data de lançamento, desenvolvedora, galeria de capturas, trailer e botão **Abrir na Steam**
-4. Nova configuração `OpenGameIn` (`Details` ou `Browser`) em `AppSettings` e na tela de configurações
-5. `WidgetViewModel.OpenDeal` passa a decidir entre `IStoreLauncher` e um novo `IDialogService.ShowGameDetailsAsync`
-6. No modo demonstração, `DemoSteamApiClient` devolve detalhes fictícios para prints e testes
-
-**Pontos de atenção**
-- Carregar os detalhes só quando a tela abrir (e guardar em memória por alguns minutos), para não multiplicar as chamadas à Steam.
-- Imagens e vídeos só dos servidores da Steam (`*.steamstatic.com`), mantendo a mesma regra de segurança atual.
-- Vídeo não deve tocar com som automaticamente.
+- Consultar `include_trailers` no `GetItems` apenas ao abrir os detalhes. A Steam oferece prévias curtas em MP4 ou WebM e trailers completos em HLS ou DASH.
+- Avaliar o acesso pela loja e a reprodução dentro da galeria. Antes de incluir uma biblioteca como LibVLCSharp.Avalonia, discutir o tamanho da distribuição e as dependências nativas.
+- Limitar a mídia a origens confiáveis da Steam, evitar reprodução automática com som e preservar a navegação por imagens se o vídeo falhar.
 
 ---
 

@@ -6,7 +6,7 @@ namespace SteamWishlistWidget;
 /// Opções de linha de comando.
 /// <list type="bullet">
 /// <item><c>--demo</c>: abre com jogos e perfil fictícios, sem tocar nas configurações reais.</item>
-/// <item><c>--theme=Dark|Light|Glass</c>: tema inicial do modo demonstração.</item>
+/// <item><c>--theme=Dark|Light|Glass|Cyberpunk|BaldursGate|GtaVI</c>: tema inicial do modo demonstração.</item>
 /// </list>
 /// </summary>
 public sealed record StartupOptions(bool Demo, string? Theme)

@@ -1,0 +1,233 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SteamWishlistWidget.ViewModels"
+        xmlns:ctl="using:SteamWishlistWidget.Controls"
+        x:Class="SteamWishlistWidget.Views.GameDetailsWindow"
+        x:DataType="vm:GameDetailsViewModel"
+        Title="Detalhes do jogo" Icon="/Assets/icon.ico"
+        Width="452" Height="760" CanResize="False"
+        WindowDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="False"
+        Foreground="{DynamicResource TextMain}" FontSize="13">
+
+    <Window.Styles>
+        <Style Selector="TextBlock.body">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="19" />
+        </Style>
+        <Style Selector="TextBlock.meta">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="PathIcon.info">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource Heading}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.slide">
+            <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMain}" />
+            <Setter Property="Margin" Value="7,0" />
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+        <Style Selector="Button.slide:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+        </Style>
+        <Style Selector="ListBox#Thumbnails ListBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="Miniatura do jogo" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Padding" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="ListBox#Thumbnails ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+            <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+        </Style>
+        <Style Selector="RadioButton.section">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="4,7" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+    </Window.Styles>
+
+    <Border Margin="16" CornerRadius="18" Background="{DynamicResource WindowBackground}"
+            BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1"
+            BoxShadow="0 8 30 0 #59000000" Padding="16,0">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <Grid Name="TitleBar" Height="50" Background="Transparent">
+                <TextBlock Text="Detalhes do jogo" FontFamily="{StaticResource MonoFont}" FontSize="15"
+                           FontWeight="Bold" Foreground="{DynamicResource Heading}" VerticalAlignment="Center" />
+                <Button Classes="icon" HorizontalAlignment="Right" ToolTip.Tip="Fechar (Esc)"
+                        AutomationProperties.Name="Fechar detalhes" Click="CloseDetails">
+                    <PathIcon Data="{StaticResource IconClose}" />
+                </Button>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                          Margin="0,0,-12,0">
+                <StackPanel Margin="0,0,12,14">
+                    <!-- A imagem inteira fica visível, inclusive quando a captura tem outra proporção. -->
+                    <Border Height="182" CornerRadius="10" ClipToBounds="True" Background="{DynamicResource CardBackground}">
+                        <Panel Name="Gallery">
+                            <PathIcon Data="{StaticResource SteamLogo}" Width="44" Height="44"
+                                      Foreground="{DynamicResource TextDim}" Opacity="0.45"
+                                      IsVisible="{Binding #SelectedImage.Source, Converter={x:Static ObjectConverters.IsNull}}" />
+                            <Image Name="SelectedImage" ctl:RemoteImage.Url="{Binding CurrentImage}" Stretch="Uniform"
+                                   AutomationProperties.Name="{Binding Deal.Name}" />
+                            <Panel IsVisible="{Binding HasGallery}">
+                                <Button Classes="icon slide" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                        Command="{Binding PreviousImageCommand}" AutomationProperties.Name="Imagem anterior">
+                                    <PathIcon Data="M15.5,5 L8.5,12 L15.5,19 L14,20.5 L5.5,12 L14,3.5 Z" />
+                                </Button>
+                                <Button Classes="icon slide" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        Command="{Binding NextImageCommand}" AutomationProperties.Name="Próxima imagem">
+                                    <PathIcon Data="M8.5,5 L15.5,12 L8.5,19 L10,20.5 L18.5,12 L10,3.5 Z" />
+                                </Button>
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8"
+                                        Background="{DynamicResource WindowBackground}" CornerRadius="6" Padding="6,2">
+                                    <TextBlock Text="{Binding ImageCounter}" FontFamily="{StaticResource MonoFont}" FontSize="11" />
+                                </Border>
+                            </Panel>
+                        </Panel>
+                    </Border>
+                    <ListBox Name="Thumbnails" ItemsSource="{Binding Images}" IsVisible="{Binding HasGallery}"
+                             SelectedIndex="{Binding SelectedImageIndex, Mode=TwoWay}" SelectionMode="AlwaysSelected"
+                             Height="49" Margin="-2,6,-2,0"
+                             BorderThickness="0" Padding="0" Background="Transparent" AutomationProperties.Name="Galeria de imagens"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Border ClipToBounds="True" CornerRadius="5" Background="{DynamicResource CardBackground}">
+                                    <Image ctl:RemoteImage.Url="{Binding}" Stretch="UniformToFill" AutomationProperties.Name="Miniatura" />
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock Text="{Binding Deal.DisplayName}" FontSize="21" FontWeight="SemiBold" Margin="0,12,0,3"
+                               TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Deal.Name}" />
+                    <TextBlock Classes="meta" Text="{Binding Byline}" IsVisible="{Binding Byline, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                    <TextBlock Classes="body" Text="Carregando detalhes…" Margin="0,16,0,0" Foreground="{DynamicResource TextDim}"
+                               IsVisible="{Binding IsLoading}" />
+                    <StackPanel Spacing="10" Margin="0,16,0,0" IsVisible="{Binding HasError}">
+                        <TextBlock Classes="body" Text="{Binding ErrorMessage}" />
+                        <Button Classes="pill secondary" Content="Tentar novamente" Command="{Binding LoadCommand}" />
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding HasDetails}" Spacing="8" Margin="0,13,0,0">
+                        <Grid ColumnDefinitions="26,*">
+                            <PathIcon Classes="info" HorizontalAlignment="Left"
+                                      Data="M7,6 H17 C20,6 21,9 22,14 C23,20 20,21 17,18 L15,16 H9 L7,18 C4,21 1,20 2,14 C3,9 4,6 7,6 Z M6,10 V12 H4.5 V13.5 H6 V15 H7.5 V13.5 H9 V12 H7.5 V10 Z M15,11 A1.2,1.2 0 1,0 17.4,11 A1.2,1.2 0 1,0 15,11 Z M17.5,13.5 A1.2,1.2 0 1,0 19.9,13.5 A1.2,1.2 0 1,0 17.5,13.5 Z" />
+                            <TextBlock Classes="body" Grid.Column="1" Text="{Binding Details.ControllerSupport, TargetNullValue='Suporte a controle não informado'}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="26,*">
+                            <PathIcon Classes="info" HorizontalAlignment="Left"
+                                      Data="M2,3 H22 V17 H13 V20 H17 V22 H7 V20 H11 V17 H2 Z M4,5 V15 H20 V5 Z" />
+                            <TextBlock Classes="body" Grid.Column="1" Text="{Binding Details.Platforms, TargetNullValue='Sistemas compatíveis não informados'}" />
+                        </Grid>
+
+                        <Border Classes="segmentTrack" HorizontalAlignment="Stretch" Margin="0,6,0,4">
+                            <UniformGrid Name="Sections" Columns="3">
+                                <RadioButton Classes="section" Name="Overview" Theme="{StaticResource SegmentTheme}"
+                                             Content="Visão geral" GroupName="GameSection" IsChecked="True" />
+                                <RadioButton Classes="section" Name="Features" Theme="{StaticResource SegmentTheme}"
+                                             Content="Recursos" GroupName="GameSection" />
+                                <RadioButton Classes="section" Name="Requirements" Theme="{StaticResource SegmentTheme}"
+                                             Content="Requisitos" GroupName="GameSection" />
+                            </UniformGrid>
+                        </Border>
+
+                        <StackPanel Spacing="9" IsVisible="{Binding #Overview.IsChecked}">
+                            <Grid ColumnDefinitions="26,*" IsVisible="{Binding Details.Reviews, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <PathIcon Classes="info" HorizontalAlignment="Left"
+                                          Data="M2,10 H5 V21 H2 Z M7,10 L12,3 Q14,1 15,4 L14,9 H20 Q23,9 22,12 L19,20 Q18,21 16,21 H7 Z" />
+                                <TextBlock Grid.Column="1" Classes="body" Text="{Binding Details.Reviews}" FontWeight="SemiBold" />
+                            </Grid>
+                            <TextBlock Classes="body" Text="{Binding Details.Description, TargetNullValue='Descrição indisponível.'}" />
+                            <ItemsControl ItemsSource="{Binding Details.Tags}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border CornerRadius="6" Padding="8,4" Margin="0,0,5,5" Background="{DynamicResource ButtonFill}">
+                                            <TextBlock FontSize="12" Text="{Binding}" MaxWidth="334" TextWrapping="Wrap" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <StackPanel Spacing="8" IsVisible="{Binding #Features.IsChecked}">
+                            <ItemsControl ItemsSource="{Binding Details.Features}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Grid ColumnDefinitions="23,*" Margin="0,0,0,7">
+                                            <PathIcon Width="12" Height="12" Foreground="{DynamicResource Green}" HorizontalAlignment="Left"
+                                                      Data="M2,12 L5,9 L10,14 L20,4 L23,7 L10,20 Z" />
+                                            <TextBlock Grid.Column="1" Classes="body" Text="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Classes="meta" Text="Idiomas" />
+                            <TextBlock Classes="body" Text="{Binding Details.Languages, TargetNullValue='Idiomas indisponíveis.'}" />
+                        </StackPanel>
+                        <StackPanel Spacing="10" IsVisible="{Binding #Requirements.IsChecked}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Name="RequirementsHeading" Text="Requisitos mínimos" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" TextWrapping="Wrap" />
+                                <ComboBox Grid.Column="1" Name="SystemPicker" AutomationProperties.Name="Sistema operacional"
+                                          SelectionChanged="OnSystemChanged" FontSize="13" CornerRadius="8" MaxWidth="150"
+                                          Background="{DynamicResource ButtonFill}" Foreground="{DynamicResource TextMain}" />
+                            </Grid>
+                            <TextBlock Name="Minimum" Classes="body" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Hairline}" Padding="0,12,0,15">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="meta" Text="{Binding OfferNote}" IsVisible="{Binding HasOfferNote}"
+                               Foreground="{DynamicResource Green}" FontWeight="SemiBold" />
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border VerticalAlignment="Center" Background="{DynamicResource GreenSoft}" CornerRadius="6"
+                                Padding="7,4" Margin="0,0,9,0" IsVisible="{Binding Deal.IsDiscounted}">
+                            <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="Bold"
+                                       Text="{Binding Deal.DiscountText}" Foreground="{DynamicResource Green}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Classes="meta" TextDecorations="Strikethrough" Text="{Binding Deal.OriginalPrice}"
+                                       IsVisible="{Binding Deal.IsDiscounted}" />
+                            <TextBlock Text="{Binding Deal.FinalPrice}" FontFamily="{StaticResource MonoFont}"
+                                       FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="pill" Height="37" Padding="14,0" Command="{Binding OpenStoreCommand}"
+                                AutomationProperties.Name="Abrir na Steam" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Abrir na Steam" VerticalAlignment="Center" />
+                                <PathIcon Width="12" Height="12" Data="M5,4 H20 V19 H17 V9 L5,21 L3,19 L15,7 H5 Z" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
