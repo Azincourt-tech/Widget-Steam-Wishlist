@@ -121,7 +121,7 @@ SteamWishlistWidget/
 │   │       ├── SteamIdParser.cs         Entende link do perfil, /id/nome ou SteamID64
 │   │       ├── WishlistSorter.cs        Promoções primeiro, depois mais baratos
 │   │       ├── SettingsStore.cs         Lê e grava o config.json (atômico, validado)
-│   │       ├── StoreLauncher.cs         Abre a página do jogo na loja
+│   │       ├── StoreLauncher.cs         Valida o AppID e monta o endereço do jogo na loja
 │   │       ├── SaleAlertTracker.cs      Descobre os jogos que entraram agora em promoção
 │   │       ├── NoNotificationService.cs Notificação que não faz nada (modo demonstração, outros sistemas)
 │   │       └── ErrorLog.cs              Log de erros local
@@ -132,6 +132,7 @@ SteamWishlistWidget/
 │       ├── Controls/RemoteImage.cs      Carrega as capas dos jogos da internet
 │       ├── Converters/                  Conversores de binding (ex.: RadioButton ↔ valor)
 │       ├── Platform/                    Escolha da implementação por sistema e timer da interface
+│       │   ├── BrowserLauncher.cs       Abre endereços HTTPS no navegador padrão
 │       │   └── Windows/                 Registro (iniciar com o Windows), notificações e cantos da janela (DWM)
 │       ├── Styles/                      Controls.axaml (estilos) e Icons.axaml (ícones vetoriais)
 │       ├── Themes/                      Paletas, ThemeOption, ThemeManager e ThemeService
@@ -175,6 +176,7 @@ Quando um ViewModel precisa de algo da tela, ele expõe uma propriedade ou um ev
 - `Theme`: a View ajusta a margem da sombra e o efeito vidro
 - `IDialogService.ShowSettingsAsync`: abre a tela de configurações sem o ViewModel conhecer a janela
 - `IDialogService.ShowGameDetails` abre uma única janela de detalhes sem bloquear a lista. Com `AppSettings.OpenInBrowser` ligado, o widget chama `IStoreLauncher` diretamente
+- A lista e a janela de detalhes usam o mesmo [StoreLauncher](../src/SteamWishlistWidget.Core/Services/StoreLauncher.cs). Ele aceita apenas AppIDs positivos e entrega o endereço montado com `SteamEndpoints.StoreApp` ao `IBrowserLauncher`. A implementação em [Platform](../src/SteamWishlistWidget/Platform/BrowserLauncher.cs) chama o navegador padrão do sistema
 - `IUiTimer`: dispara a atualização automática na thread da interface
 
 ## Fluxo de funcionamento
@@ -273,6 +275,7 @@ Se uma fonte falhar, a janela mostra os dados da outra e permite nova tentativa 
 | HTTPS, tempo limite de 20 s e resposta de no máximo 8 MB | `SteamApiClient.CreateHttpClient` |
 | Imagens só dos servidores da Steam | `SteamApiClient.BuildImageUrl`, `Controls/RemoteImage.cs`, `SteamEndpoints.TrustedImageHosts` |
 | Página da loja montada a partir do AppID numérico, nunca de texto externo | `Services/StoreLauncher.cs` |
+| Abertura de endereços HTTPS absolutos com host, porta padrão e sem credenciais | `Platform/BrowserLauncher.cs` |
 | Erros vão para log local, sem SteamID | `Services/ErrorLog.cs` |
 | Erros não tratados são registrados em vez de fechar o app | `Program.Main` e `App.OnFrameworkInitializationCompleted` |
 
@@ -299,6 +302,7 @@ O que já está coberto:
 - Leitura de links e SteamID (`SteamIdParserTests`)
 - Leitura das respostas da Steam, incluindo respostas inesperadas e XML malicioso (`SteamApiClientParsingTests`)
 - Ordenação da lista (`WishlistSorterTests`)
+- Endereço exato da loja e rejeição de IDs inválidos, com navegador simulado (`StoreLauncherTests`)
 - Quais jogos entraram em promoção entre duas leituras (`SaleAlertTrackerTests`)
 - Criptografia, migração e validação das configurações (`SettingsStoreTests`)
 - ViewModels: carregar a lista, erro de rede, conectar perfil, fixar, minimizar, abrir detalhes ou loja, navegar pela galeria, repetir consultas, avisar promoções novas, salvar e cancelar configurações

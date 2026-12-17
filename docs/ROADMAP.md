@@ -14,7 +14,6 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 
 | Ideia | Dificuldade | Bom para começar |
 |---|---|---|
-| [Abrir links pelo serviço do sistema](#-abrir-links-pelo-serviço-do-sistema) 🔁 | 🟢 | ✅ |
 | [Novos idiomas e países da loja](#-novos-idiomas-e-países-da-loja) | 🟢 | ✅ |
 | [Filtro por preço máximo](#-filtro-por-preço-máximo) | 🟢 | ✅ |
 | [Mais testes e ferramentas de desenvolvimento](#-mais-testes-e-ferramentas-de-desenvolvimento) 🔁 | 🟢 | ✅ |
@@ -28,19 +27,6 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 | [Login com a Steam](#-login-com-a-steam-em-estudo) | 🔴 | em estudo |
 
 O suporte a Linux fica por último.
-
----
-
-## 🔗 Abrir links pelo serviço do sistema
-
-**Dificuldade:** 🟢 fácil · 🔁 Ai Usage
-
-Hoje `StoreLauncher` (no Core) abre a loja com `Process.Start`. No Ai Usage isso é um `IBrowserLauncher` com a implementação em `Platform/BrowserLauncher.cs`, que no Linux usa `xdg-open`.
-
-**Como fazer**
-- `IBrowserLauncher` em `Core/Services/Abstractions` e implementação em `src/SteamWishlistWidget/Platform/`
-- `StoreLauncher` passa a montar só o endereço (a partir do AppID, como hoje) e chama o `IBrowserLauncher`
-- Adianta uma parte do [suporte a Linux](#-suporte-a-linux)
 
 ---
 
@@ -226,7 +212,7 @@ Distribuir o widget também para Linux, aumentando o público e a quantidade de 
 |---|---|
 | **Criptografia do SteamID** (`ISecretProtector`) | Secret Service / libsecret (GNOME Keyring, KWallet), via D-Bus ou `secret-tool` |
 | **Iniciar com o sistema** (`IStartupRegistration`) | Arquivo `.desktop` em `~/.config/autostart` |
-| **Abrir a loja** | `xdg-open` (veja [Abrir links pelo serviço do sistema](#-abrir-links-pelo-serviço-do-sistema)) |
+| **Abrir a loja** | Validar a abertura pelo navegador padrão no Linux com o [BrowserLauncher](../src/SteamWishlistWidget/Platform/BrowserLauncher.cs) e verificar se é necessário chamar `xdg-open` explicitamente. |
 | **Notificações** | Central de notificações do ambiente gráfico, via D-Bus, implementando `INotificationService` (hoje fora do Windows é `NoNotificationService`) |
 | **Efeito vidro** | Depende do compositor; muitas vezes só há transparência sem desfoque. Mostrar o tema Escuro como alternativa |
 | **Posição da janela** | No **Wayland**, o app não pode escolher a posição da janela nem garantir "sempre visível"; funciona no X11 e pelo XWayland |

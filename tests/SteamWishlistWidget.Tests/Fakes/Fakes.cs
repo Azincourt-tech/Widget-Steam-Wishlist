@@ -47,6 +47,13 @@ internal sealed class FakeStoreLauncher : IStoreLauncher
     public void OpenApp(int appId) => Opened.Add(appId);
 }
 
+internal sealed class FakeBrowserLauncher : IBrowserLauncher
+{
+    public List<Uri> Opened { get; } = [];
+
+    public void Open(Uri url) => Opened.Add(url);
+}
+
 internal sealed class FakeStartupRegistration : IStartupRegistration
 {
     public bool IsEnabled { get; private set; }
