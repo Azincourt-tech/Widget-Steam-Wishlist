@@ -1,10 +1,10 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using SteamWishlistWidget.Models;
 using SteamWishlistWidget.Themes;
 using SteamWishlistWidget.ViewModels;
 
@@ -29,22 +29,10 @@ public partial class SettingsWindow : Window
                 viewModel.Theme = option.Id;
         };
 
-        // O país define a região da consulta. A Steam pode usar outra moeda localmente.
-        var countries = CultureInfo.GetCultures(CultureTypes.SpecificCultures)
-            .Where(c => c.Name.Length > 0)
-            .Select(c => new RegionInfo(c.Name))
-            .Where(r => r.TwoLetterISORegionName.Length == 2 && r.TwoLetterISORegionName.All(char.IsAsciiLetter))
-            .DistinctBy(r => r.TwoLetterISORegionName)
-            .ToDictionary(r => r.TwoLetterISORegionName, r => r.DisplayName);
-        countries.TryAdd(viewModel.CountryCode, viewModel.CountryCode);
-        var options = countries.OrderBy(c => c.Value).ToArray();
-        CountryPicker.ItemsSource = options.Select(c => $"{c.Value} ({c.Key})").ToArray();
-        CountryPicker.SelectedIndex = Array.FindIndex(options, c => c.Key == viewModel.CountryCode);
-        CountryPicker.SelectionChanged += (_, _) =>
-        {
-            if (CountryPicker.SelectedIndex >= 0)
-                viewModel.CountryCode = options[CountryPicker.SelectedIndex].Key;
-        };
+        ConfigureStorePicker(LanguagePicker, StoreLocaleOptions.Languages,
+            viewModel.Language, code => viewModel.Language = code);
+        ConfigureStorePicker(CountryPicker, StoreLocaleOptions.Countries(viewModel.CountryCode),
+            viewModel.CountryCode, code => viewModel.CountryCode = code);
 
         if (Screens.Primary is { } screen)
             MaxHeight = screen.WorkingArea.Height / screen.Scaling - 16;
@@ -61,5 +49,18 @@ public partial class SettingsWindow : Window
             }
             BeginMoveDrag(e);
         }, RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    private static void ConfigureStorePicker(ComboBox picker, IReadOnlyList<KeyValuePair<string, string>> options,
+        string currentCode, Action<string> selectCode)
+    {
+        // A busca por teclado usa o nome exibido. O ViewModel recebe apenas o código da Steam.
+        picker.ItemsSource = options.Select(option => option.Value).ToArray();
+        picker.SelectedItem = options.FirstOrDefault(option => option.Key == currentCode).Value;
+        picker.SelectionChanged += (_, _) =>
+        {
+            if (picker.SelectedIndex >= 0)
+                selectCode(options[picker.SelectedIndex].Key);
+        };
     }
 }

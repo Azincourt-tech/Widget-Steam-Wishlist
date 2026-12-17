@@ -17,10 +17,6 @@
         Topmost="True"
         WindowStartupLocation="CenterScreen">
 
-    <Window.KeyBindings>
-        <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
-    </Window.KeyBindings>
-
     <Window.Resources>
         <DataTemplate x:Key="ThemeSample" x:DataType="themes:ThemeOption">
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -33,6 +29,10 @@
                 </Border>
                 <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="StoreOption" x:DataType="x:String">
+            <TextBlock Text="{Binding}" FontFamily="{StaticResource UiFont}" FontSize="13"
+                       TextWrapping="Wrap" MaxWidth="196" HorizontalAlignment="Left" />
         </DataTemplate>
     </Window.Resources>
 
@@ -53,6 +53,31 @@
             <Setter Property="Background" Value="{DynamicResource SegmentSelected}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
             <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="ComboBox.store">
+            <Setter Property="Width" Value="240" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="12,2,0,2" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource ButtonFill}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMain}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="MaxDropDownHeight" Value="240" />
+            <Setter Property="ItemTemplate" Value="{StaticResource StoreOption}" />
+        </Style>
+        <Style Selector="ComboBox.store:focus-visible /template/ Border#HighlightBackground">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="ComboBox.store /template/ Border#PopupBorder">
+            <Setter Property="Background" Value="{DynamicResource MenuBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MenuBorder}" />
+        </Style>
+        <Style Selector="ComboBox.store ComboBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
         </Style>
         <!-- Título de cada grupo -->
         <Style Selector="TextBlock.section">
@@ -153,24 +178,12 @@
                         <StackPanel>
                             <Grid Classes="row">
                                 <TextBlock Classes="label" Text="Idioma da loja" />
-                                <Border Classes="segmentTrack">
-                                    <StackPanel Orientation="Horizontal">
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Language" Content="Português"
-                                                     IsChecked="{Binding Language, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=brazilian}" />
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Language" Content="English"
-                                                     IsChecked="{Binding Language, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=english}" />
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Language" Content="Español"
-                                                     IsChecked="{Binding Language, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=latam}" />
-                                    </StackPanel>
-                                </Border>
+                                <ComboBox Name="LanguagePicker" Classes="store" AutomationProperties.Name="Idioma da loja" />
                             </Grid>
                             <Border Classes="divider" />
                             <Grid Classes="row">
                                 <TextBlock Classes="label" Text="País da loja" />
-                                <ComboBox Name="CountryPicker" Width="216" HorizontalAlignment="Right"
-                                          AutomationProperties.Name="País da loja" FontSize="13" CornerRadius="8"
-                                          Background="{DynamicResource ButtonFill}" Foreground="{DynamicResource TextMain}"
-                                          BorderThickness="0" MaxDropDownHeight="240" />
+                                <ComboBox Name="CountryPicker" Classes="store" AutomationProperties.Name="País da loja" />
                             </Grid>
                         </StackPanel>
                     </Border>
@@ -243,7 +256,7 @@
 
             <!-- Ações. O botão Salvar fica desabilitado enquanto valida o perfil. -->
             <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-                <Button Classes="pill secondary" Content="Cancelar" Margin="0,0,8,0" Command="{Binding CancelCommand}" />
+                <Button Classes="pill secondary" Content="Cancelar" IsCancel="True" Margin="0,0,8,0" Command="{Binding CancelCommand}" />
                 <Button Classes="pill" Content="Salvar" IsDefault="True" Command="{Binding SaveCommand}" />
             </StackPanel>
         </Grid>

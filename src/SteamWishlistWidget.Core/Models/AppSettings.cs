@@ -9,7 +9,8 @@ namespace SteamWishlistWidget.Models;
 /// </summary>
 public partial class AppSettings
 {
-    public static readonly IReadOnlyList<string> Languages = ["brazilian", "english", "latam"];
+    public static readonly IReadOnlyList<string> Languages = Array.AsReadOnly(
+        StoreLocaleOptions.Languages.Select(option => option.Key).ToArray());
     public static readonly IReadOnlyList<int> VisibleRowsOptions = [3, 5, 8, 10, 15];
     public static readonly IReadOnlyList<int> RefreshMinutesOptions = [15, 30, 60, 180];
 
