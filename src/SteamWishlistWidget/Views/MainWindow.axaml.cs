@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SteamWishlistWidget.Models;
 using SteamWishlistWidget.Platform.Windows;
+using SteamWishlistWidget.Themes;
 using SteamWishlistWidget.ViewModels;
 
 namespace SteamWishlistWidget.Views;
@@ -19,7 +20,7 @@ namespace SteamWishlistWidget.Views;
 /// </summary>
 public partial class MainWindow : Window
 {
-    private const double PanelRadius = 20;
+    private const double PanelRadius = 18;
     private const double ShadowMargin = 14;
     private const double DragThreshold = 4;
 
@@ -58,12 +59,14 @@ public partial class MainWindow : Window
 
         Opened += async (_, _) =>
         {
+            ThemeManager.Applied += ApplyThemeVisuals;
             ApplyThemeVisuals(_viewModel.Theme);
             await _viewModel.InitializeAsync();
         };
 
         Closing += (_, _) =>
         {
+            ThemeManager.Applied -= ApplyThemeVisuals;
             _viewModel.Shutdown();
             _viewModel.SaveWindowPosition(Position.X, Position.Y);
         };
@@ -75,9 +78,6 @@ public partial class MainWindow : Window
         {
             case nameof(WidgetViewModel.IsCollapsed):
                 SetCollapsedKeepingEdge(_viewModel.IsCollapsed);
-                break;
-            case nameof(WidgetViewModel.Theme):
-                ApplyThemeVisuals(_viewModel.Theme);
                 break;
             case nameof(WidgetViewModel.Deals):
                 DealsScroll.ScrollToHome();
@@ -94,7 +94,16 @@ public partial class MainWindow : Window
     {
         if (left is double x && top is double y && IsOnScreen((int)x, (int)y))
         {
-            Position = new PixelPoint((int)x, (int)y);
+            // Uma posição salva com o painel antigo pode deixar o novo menu fora da tela.
+            var saved = new PixelPoint((int)x, (int)y);
+            var monitor = Screens.ScreenFromPoint(new PixelPoint(saved.X + 50, saved.Y + 50));
+            if (monitor is not null && !_viewModel.IsCollapsed)
+            {
+                var savedWidth = (int)Math.Ceiling((PanelView.Width + 2 * PanelMarginFor(_viewModel.Theme)) * monitor.Scaling);
+                var area = monitor.WorkingArea;
+                saved = new PixelPoint(Math.Max(area.X, Math.Min(saved.X, area.Right - savedWidth)), saved.Y);
+            }
+            Position = saved;
             return;
         }
 
@@ -143,7 +152,7 @@ public partial class MainWindow : Window
         }
 
         ShowCollapsed(collapsed);
-        ApplyBackdrop();
+        ApplyBackdrop(_viewModel.Theme);
     }
 
     private void ApplyThemeVisuals(string theme)
@@ -168,13 +177,13 @@ public partial class MainWindow : Window
         var radius = glass && OperatingSystem.IsWindows() ? WindowsCorners.SystemCornerRadius : PanelRadius;
         PanelView.CornerRadius = new CornerRadius(radius);
 
-        ApplyBackdrop();
+        ApplyBackdrop(theme);
     }
 
-    private void ApplyBackdrop()
+    private void ApplyBackdrop(string theme)
     {
         // Desfoque só no tema Vidro e com o painel aberto (o ícone redondo não usa).
-        var glass = IsGlass(_viewModel.Theme) && !_viewModel.IsCollapsed;
+        var glass = IsGlass(theme) && !_viewModel.IsCollapsed;
         TransparencyLevelHint = glass
             ? [WindowTransparencyLevel.AcrylicBlur, WindowTransparencyLevel.Blur, WindowTransparencyLevel.Transparent]
             : [WindowTransparencyLevel.Transparent];
@@ -185,6 +194,39 @@ public partial class MainWindow : Window
 
         if (OperatingSystem.IsWindows())
             WindowsCorners.Apply(this, round: glass);
+    }
+
+    private void RowKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (sender is not Border { DataContext: GameDeal deal } row)
+            return;
+
+        if (e.Key == Key.Enter)
+        {
+            _viewModel.OpenDealCommand.Execute(deal);
+            e.Handled = true;
+        }
+        else if (e.Key is Key.Up or Key.Down)
+        {
+            var rows = DealsList.GetVisualDescendants().OfType<Border>()
+                .Where(b => b.Classes.Contains("row")).ToList();
+            var index = rows.IndexOf(row) + (e.Key == Key.Up ? -1 : 1);
+            if (index >= 0 && index < rows.Count)
+            {
+                rows[index].Focus(NavigationMethod.Directional);
+                rows[index].BringIntoView();
+            }
+            e.Handled = true;
+        }
+    }
+
+    private void IconKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Enter or Key.Space)
+        {
+            _viewModel.IsCollapsed = false;
+            e.Handled = true;
+        }
     }
 
     // ---- Arrastar e clicar ----

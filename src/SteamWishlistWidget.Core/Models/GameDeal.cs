@@ -13,5 +13,20 @@ public record GameDeal(
     string? ImageUrl)
 {
     public bool IsDiscounted => DiscountPct > 0;
+    // Evita deixar o número de uma sequência sozinho na segunda linha.
+    public string DisplayName
+    {
+        get
+        {
+            var space = Name.LastIndexOf(' ');
+            return space > 0 && int.TryParse(Name.AsSpan(space + 1), out _)
+                ? Name[..space] + "\u00A0" + Name[(space + 1)..]
+                : Name;
+        }
+    }
+
+    public string AccessibleName => IsDiscounted
+        ? $"{Name}, {DiscountPct}% de desconto, {FinalPrice}"
+        : $"{Name}, {FinalPrice}";
     public string DiscountText => $"-{DiscountPct}%";
 }

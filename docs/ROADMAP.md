@@ -15,13 +15,10 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 | Ideia | Dificuldade | Bom para começar |
 |---|---|---|
 | [README mais completo](#-readme-mais-completo) 🔁 | 🟢 | ✅ |
-| [Configurações arrastáveis por qualquer parte](#-configurações-arrastáveis-por-qualquer-parte) 🔁 | 🟢 | ✅ |
 | [Abrir links pelo serviço do sistema](#-abrir-links-pelo-serviço-do-sistema) 🔁 | 🟢 | ✅ |
 | [Novos idiomas e países da loja](#-novos-idiomas-e-países-da-loja) | 🟢 | ✅ |
-| [Novos temas](#-novos-temas) | 🟢 | ✅ |
 | [Filtro por preço máximo](#-filtro-por-preço-máximo) | 🟢 | ✅ |
 | [Mais testes e ferramentas de desenvolvimento](#-mais-testes-e-ferramentas-de-desenvolvimento) 🔁 | 🟢 | ✅ |
-| [Ajustes visuais a decidir](#-ajustes-visuais-a-decidir) 🔁 | 🟢 | aguarda decisão |
 | [Três tamanhos de widget](#-três-tamanhos-de-widget) 🔁 | 🟡 | |
 | [Mostrar até quando vai a promoção](#-mostrar-até-quando-vai-a-promoção) | 🟡 | |
 | [Melhorias de acessibilidade](#-melhorias-de-acessibilidade) | 🟡 | |
@@ -31,7 +28,7 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 | [Suporte a Linux](#-suporte-a-linux) | 🔴 | |
 | [Login com a Steam](#-login-com-a-steam-em-estudo) | 🔴 | em estudo |
 
-**Ordem sugerida:** o README com as imagens novas (o ícone e as notificações já estão prontos), depois os tamanhos. Os itens pequenos podem entrar junto com qualquer um deles.
+**Próxima etapa:** tela de detalhes do jogo. O suporte a Linux fica por último.
 
 ---
 
@@ -42,21 +39,10 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 **O que acrescentar**
 - **Selos** de versão, downloads e CI (apontando para `ci.yml` na `develop`), licença e tecnologias (.NET 10, Avalonia 12, Windows 10/11, "Linux em breve")
 - **Atalhos** no topo: Baixar · Primeiros passos · Perguntas frequentes · Guia técnico
-- **Tabela de imagens** com os três temas, incluindo o **Vidro**, que hoje falta, e a tela de configurações (e os tamanhos, quando existirem). Sempre geradas no modo demonstração
+- **Tabela de imagens** com os seis temas, incluindo o **Vidro**, que hoje falta, e a tela de configurações (e os tamanhos, quando existirem). Sempre geradas no modo demonstração
 - **Versão mínima do Windows**: Windows 10 versão 2004 ou mais nova (o app compila para `net10.0-windows10.0.19041.0` por causa das notificações)
 - **Aviso:** guardar o `.exe` numa pasta fixa **antes** de ligar "Iniciar com o Windows", porque se o arquivo mudar de lugar o Windows não o encontra mais
 - Seção **Perguntas frequentes** no lugar de "Problemas comuns", juntando as dúvidas de uso e de erro
-
----
-
-## 🖱️ Configurações arrastáveis por qualquer parte
-
-**Dificuldade:** 🟢 fácil · 🔁 Ai Usage
-
-Hoje a janela de configurações só arrasta pelo título. No Ai Usage ela arrasta por qualquer parte (borda `Root`), menos sobre botões, interruptores, opções do segmentado e campos de texto.
-
-**Como fazer**
-- Em `Views/SettingsWindow.axaml.cs`, tratar o `PointerPressed` da borda externa com `handledEventsToo` e ignorar quando a origem for `Button`, `ToggleButton` (RadioButton e CheckBox herdam dele) ou `TextBox`, como já é feito no `MainWindow`
 
 ---
 
@@ -85,20 +71,6 @@ Hoje a loja pode ser consultada em português, inglês e espanhol. A Steam aceit
 - A receita completa está no [CONTRIBUTING](CONTRIBUTING.md#adicionar-um-novo-idioma-da-loja)
 
 **Ponto de atenção:** o controle segmentado tem espaço para poucas opções. Com muitos idiomas, ele pode precisar virar uma lista suspensa.
-
----
-
-## 🎨 Novos temas
-
-**Dificuldade:** 🟢 fácil
-
-Novos esquemas de cor além de Escuro, Claro e Vidro. Exemplos: um tema com as cores da própria Steam ou um tema de alto contraste.
-
-**Como fazer**
-- Criar `Themes/NomeDoTema.axaml` com **todas** as chaves de cor dos temas existentes
-- A receita completa está no [CONTRIBUTING](CONTRIBUTING.md#adicionar-um-novo-tema)
-
-**Ponto de atenção:** conferir o tema na tela principal, na tela de configurações e no menu de clique direito. Prints no modo demonstração (`--demo --theme=NomeDoTema`).
 
 ---
 
@@ -131,17 +103,6 @@ Mostrar só os jogos abaixo de um valor, por exemplo "só jogos abaixo de R$ 50"
 - 🔁 **Captura da janela com `PrintWindow(hwnd, hdc, 2)`**: desenha a janela mesmo atrás de outras e sem mexer no mouse. O handle vem da UI Automation (`NativeWindowHandle`), porque `Process.MainWindowHandle` vem zerado (o widget não aparece na barra de tarefas). Áreas transparentes saem pretas e o desfoque do Vidro não aparece; para conferir o Vidro, continua valendo a captura da tela sobre fundo listrado. Registrar no CLAUDE.md
 - Versão do README em inglês
 - GIF curto mostrando o widget em uso, gerado no modo demonstração
-
----
-
-## 🎛️ Ajustes visuais a decidir
-
-**Dificuldade:** 🟢 fácil · 🔁 Ai Usage · **Aguarda decisão**
-
-No Ai Usage, estes dois pontos foram decisões explícitas do usuário. Aqui só entram se forem decididos de novo:
-
-- **Botões do cabeçalho sem dica (tooltip):** lá a dica atrapalhava o clique e foi removida (fica só o `AutomationProperties.Name`, para leitores de tela). Aqui os botões ainda mostram a dica.
-- **Alfinete "fixado" com destaque:** lá o alfinete fixado fica preenchido na cor `Accent` com fundo `AccentSoft` (classe `active` no `Button.icon`). Aqui foi pedido para não usar o azul; hoje ele só fica preenchido, na mesma cor dos outros ícones.
 
 ---
 
@@ -186,10 +147,9 @@ Exibir algo como "termina em 3 dias" nos jogos em promoção.
 
 **Dificuldade:** 🟡 média
 
-Os botões de ícone já têm `AutomationProperties.Name` para leitores de tela. Falta:
+A lista já aceita setas e Enter. Falta verificar com leitor de tela e ampliar o suporte a diferentes escalas.
 
-- **Linhas da lista:** `AutomationProperties.Name` em cada jogo (ex.: "Hades, 50% de desconto, R$ 36,99")
-- **Teclado:** navegar pela lista com as setas e abrir o jogo com Enter; hoje os botões do cabeçalho só aparecem com o mouse por cima
+- **Linhas da lista:** validar o anúncio de cada jogo com o Narrador (ex.: "Hades, 50% de desconto, R$ 36,99")
 - **Contraste:** revisar as cores de texto secundário (`TextDim`) no tema Vidro, que fica sobre fundos variados
 - **Tamanho do texto:** respeitar a configuração de tamanho de texto do Windows
 

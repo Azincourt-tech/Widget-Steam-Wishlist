@@ -8,7 +8,7 @@ namespace SteamWishlistWidget.Themes;
 
 /// <summary>
 /// Troca o dicionário de cores do tema em tempo real. A interface usa DynamicResource com as chaves
-/// definidas em Themes/Dark.axaml, Light.axaml e Glass.axaml. Também ajusta a variante clara/escura
+/// definidas nos dicionários em Themes/. Também ajusta a variante clara/escura
 /// dos controles padrão (Fluent), como menus e caixas de texto.
 /// </summary>
 public static class ThemeManager
@@ -18,6 +18,8 @@ public static class ThemeManager
     // O dicionário do tema atual. Fica sob controle daqui (e não no App.axaml) porque o Avalonia
     // compila os ResourceInclude do XAML e eles deixam de ser identificáveis para troca.
     private static IResourceProvider? _current;
+
+    public static event Action<string>? Applied;
 
     public static void Apply(string? theme)
     {
@@ -35,5 +37,6 @@ public static class ThemeManager
         // O último dicionário mesclado tem prioridade, então o tema entra no fim.
         _current = new ResourceInclude(new Uri(ThemeFolder)) { Source = new Uri($"{ThemeFolder}{theme}.axaml") };
         dictionaries.Add(_current);
+        Applied?.Invoke(theme);
     }
 }

@@ -7,6 +7,6 @@
         <ResourceInclude Source="avares://SteamWishlistWidget/Themes/Dark.axaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <SolidColorBrush x:Key="PanelBackground" Color="#8C1C1C1E" />
+    <SolidColorBrush x:Key="PanelBackground" Color="#CE161722" />
 
 </ResourceDictionary>

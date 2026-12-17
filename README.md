@@ -27,7 +27,7 @@
 |---|---|
 | 🏷️ **Promoções primeiro** | Jogos com desconto no topo (maior desconto primeiro), depois os mais baratos |
 | 📜 **Lista completa** | Todos os jogos da lista de desejos, com barra de rolagem discreta |
-| 🎨 **3 temas** | Escuro, Claro e Vidro (desfoque do fundo) |
+| 🎨 **6 temas** | Escuro, Claro, Vidro e três paletas inspiradas em jogos |
 | 🔽 **Modo ícone** | Minimiza para um ícone da Steam com o número de jogos em promoção |
 | 📌 **Fixar** | Mantém o widget sempre visível sobre as outras janelas |
 | 🔄 **Atualização automática** | A cada 15 min, 30 min, 1 h ou 3 h |
@@ -36,6 +36,15 @@
 | 🔒 **Sem login** | Não pede senha nem conta; só o link do seu perfil |
 
 ---
+
+<details>
+<summary><b>Ver os três temas inspirados em jogos</b></summary>
+
+| Cyberpunk 2077 | Baldur’s Gate 3 | GTA VI |
+|---|---|---|
+| ![Cyberpunk 2077](docs/widget-cyberpunk.png) | ![Baldur’s Gate 3](docs/widget-baldurs-gate.png) | ![GTA VI](docs/widget-gta-vi.png) |
+
+</details>
 
 ## 📥 Instalação
 
@@ -64,8 +73,8 @@ Não precisa instalar mais nada.
 ### Como usar
 
 - **Arraste** o widget por qualquer parte para mudar de lugar
-- **Passe o mouse** sobre o widget para ver os botões: configurações, atualizar, fixar, minimizar e fechar
-- **Clique num jogo** para abrir a página dele na Steam
+- Use o cabeçalho para **atualizar**, **minimizar** ou abrir **Mais ações (⋯)** para configurar, fixar ou fechar
+- **Clique num jogo** para abrir a página dele na Steam. Pelo teclado, use Tab para chegar à lista, ↑ e ↓ para navegar e Enter para abrir
 - **Clique direito** para o menu com as mesmas ações
 - **Minimizado**, clique no ícone da Steam para abrir a lista de novo
 
@@ -75,14 +84,14 @@ Não precisa instalar mais nada.
 
 <img src="docs/settings.png" alt="Tela de configurações" width="360" align="right" />
 
-Abra pelo ícone de engrenagem ou pelo clique direito → **Configurações...**
+Abra **Mais ações (⋯) → Configurações** ou clique com o botão direito e escolha **Configurações**.
 
 | Opção | Valores |
 |---|---|
-| **Tema** | Escuro, Claro, Vidro |
+| **Tema** | Escuro, Claro, Vidro, Cyberpunk 2077, Baldur’s Gate 3 e GTA VI |
 | **Perfil Steam** | Link do perfil ou SteamID64 |
 | **Idioma** | Português, English, Español |
-| **País (moeda)** | Código de 2 letras: `BR`, `US`, `PT`... |
+| **País da loja** | Selecione o país pelo nome ou sigla |
 | **Jogos visíveis** | 3, 5, 8, 10 ou 15 antes da rolagem |
 | **Atualizar a cada** | 15 min, 30 min, 1 h, 3 h |
 | **Só promoções** | Esconde os jogos sem desconto |
@@ -122,7 +131,7 @@ Confira o link. Ele deve ser do tipo `steamcommunity.com/id/seunome` ou `steamco
 <details>
 <summary><b>Os preços estão em outra moeda</b></summary>
 
-Abra as **Configurações** e ajuste o **País (moeda)**, por exemplo `BR` para reais.
+Abra as **Configurações** e ajuste o **País da loja**, por exemplo **Brasil (BR)** para reais.
 </details>
 
 <details>
@@ -166,5 +175,6 @@ Distribuído sob a [licença MIT](LICENSE): você pode usar, copiar, modificar e
 
 ## 🙏 Créditos
 
+- Fonte [Exo 2](https://github.com/googlefonts/Exo-2.0), licença SIL Open Font License 1.1
 - Fonte [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), licença SIL Open Font License 1.1
 - Dados e imagens da [Steam](https://store.steampowered.com). Este projeto não tem vínculo com a Valve.

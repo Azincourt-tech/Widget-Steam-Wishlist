@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://SteamWishlistWidget/Themes/Dark.axaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <SolidColorBrush x:Key="PanelBackground" Color="#241734" />
+    <SolidColorBrush x:Key="WindowBackground" Color="#241734" />
+    <SolidColorBrush x:Key="CardBackground" Color="#372346" />
+    <SolidColorBrush x:Key="MenuBackground" Color="#372346" />
+    <SolidColorBrush x:Key="InputBackground" Color="#241734" />
+    <SolidColorBrush x:Key="TextMain" Color="#FFF4FD" />
+    <SolidColorBrush x:Key="TextDim" Color="#DBBDDF" />
+    <SolidColorBrush x:Key="Heading" Color="#FF9ACC" />
+    <SolidColorBrush x:Key="Accent" Color="#FF9ACC" />
+    <SolidColorBrush x:Key="OnAccent" Color="#351630" />
+    <SolidColorBrush x:Key="Green" Color="#70F3ED" />
+    <SolidColorBrush x:Key="GreenSoft" Color="#21434D" />
+    <SolidColorBrush x:Key="Badge" Color="#FF9ACC" />
+    <SolidColorBrush x:Key="OnBadge" Color="#351630" />
+    <SolidColorBrush x:Key="SegmentSelected" Color="#69406A" />
+</ResourceDictionary>

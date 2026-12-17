@@ -10,7 +10,8 @@
                 <ResourceInclude Source="avares://SteamWishlistWidget/Styles/Icons.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <FontFamily x:Key="UiFont">avares://SteamWishlistWidget/Assets/Fonts#JetBrainsMono Nerd Font</FontFamily>
+            <FontFamily x:Key="UiFont">avares://SteamWishlistWidget/Assets/Fonts#Exo 2</FontFamily>
+            <FontFamily x:Key="MonoFont">avares://SteamWishlistWidget/Assets/Fonts#JetBrainsMono Nerd Font</FontFamily>
             <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
         </ResourceDictionary>
     </Application.Resources>

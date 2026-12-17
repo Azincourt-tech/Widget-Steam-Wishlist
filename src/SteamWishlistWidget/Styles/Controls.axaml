@@ -7,10 +7,9 @@
         <!-- Controle segmentado estilo macOS: RadioButtons dentro de uma trilha -->
         <ControlTheme x:Key="SegmentTheme" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{DynamicResource TextMain}" />
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="12" />
             <Setter Property="Padding" Value="9,3" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Focusable" Value="False" />
             <Setter Property="Template">
                 <ControlTemplate>
                     <Border Name="Bd" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
@@ -32,21 +31,24 @@
         <!-- Interruptor estilo macOS -->
         <ControlTheme x:Key="SwitchTheme" TargetType="CheckBox">
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Focusable" Value="False" />
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="Template">
                 <ControlTemplate>
                     <Panel Width="38" Height="22">
                         <Border Name="Track" CornerRadius="11" Background="{DynamicResource SwitchOff}" />
-                        <Ellipse Name="Knob" Width="18" Height="18" Margin="2" Fill="White" HorizontalAlignment="Left" />
+                        <Ellipse Name="Knob" Width="18" Height="18" Margin="2" HorizontalAlignment="Left" />
                     </Panel>
                 </ControlTemplate>
             </Setter>
+            <Style Selector="^ /template/ Ellipse#Knob">
+                <Setter Property="Fill" Value="White" />
+            </Style>
             <Style Selector="^:checked /template/ Border#Track">
-                <Setter Property="Background" Value="{DynamicResource Green}" />
+                <Setter Property="Background" Value="{DynamicResource Accent}" />
             </Style>
             <Style Selector="^:checked /template/ Ellipse#Knob">
                 <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="Fill" Value="{DynamicResource OnAccent}" />
             </Style>
         </ControlTheme>
     </Styles.Resources>
@@ -61,19 +63,18 @@
         <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Width" Value="24" />
-        <Setter Property="Height" Value="24" />
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Margin" Value="2,0,0,0" />
         <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Focusable" Value="False" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.icon PathIcon">
-        <Setter Property="Width" Value="12" />
-        <Setter Property="Height" Value="12" />
+        <Setter Property="Width" Value="15" />
+        <Setter Property="Height" Value="15" />
     </Style>
     <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource HoverFill}" />
@@ -83,15 +84,15 @@
         <Setter Property="Background" Value="{DynamicResource HoverFill}" />
     </Style>
 
-    <!-- Botão principal (azul) e secundário (cinza), em formato de pílula -->
+    <!-- Botão principal e secundário -->
     <Style Selector="Button.pill">
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
         <Setter Property="Background" Value="{DynamicResource Accent}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Padding" Value="16,0" />
-        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="CornerRadius" Value="9" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -103,7 +104,7 @@
     </Style>
     <Style Selector="Button.pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource Accent}" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
         <Setter Property="Opacity" Value="0.85" />
     </Style>
     <Style Selector="Button.pill.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -112,7 +113,7 @@
     </Style>
     <Style Selector="Button.pill:disabled /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource Accent}" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
         <Setter Property="Opacity" Value="0.5" />
     </Style>
 
@@ -120,8 +121,8 @@
     <Style Selector="TextBox.round">
         <Setter Property="Foreground" Value="{DynamicResource TextMain}" />
         <Setter Property="CaretBrush" Value="{DynamicResource TextMain}" />
-        <Setter Property="SelectionBrush" Value="{DynamicResource Accent}" />
-        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource SegmentSelected}" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="MinHeight" Value="30" />
         <Setter Property="Padding" Value="8,6" />
         <Setter Property="CornerRadius" Value="8" />
@@ -152,8 +153,9 @@
 
     <!-- Menu de clique direito -->
     <Style Selector="ContextMenu">
-        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="Background" Value="{DynamicResource MenuBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMain}" />
     </Style>
-
 </Styles>

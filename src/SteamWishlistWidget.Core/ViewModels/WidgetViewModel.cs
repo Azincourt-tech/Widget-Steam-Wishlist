@@ -14,7 +14,7 @@ namespace SteamWishlistWidget.ViewModels;
 public sealed partial class WidgetViewModel : ObservableObject
 {
     /// <summary>Altura de cada linha da lista, usada para mostrar N jogos antes da rolagem.</summary>
-    public const double RowHeight = 38;
+    public const double RowHeight = 46;
 
     private readonly AppSettings _settings;
     private readonly ISteamApiClient _steam;

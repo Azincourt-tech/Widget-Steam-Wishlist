@@ -88,7 +88,7 @@ dotnet run --project src/SteamWishlistWidget -- --demo --theme=Light
 | Opção | Efeito |
 |---|---|
 | `--demo` | Usa uma lista fixa de jogos de exemplo, com preços e SteamID fictícios (`Services/Demo/`). Não lê nem grava o `config.json`, não mexe no registro e não chama a API da lista de desejos. Pode rodar junto com o widget normal. |
-| `--theme=Dark\|Light\|Glass` | Tema inicial do modo demonstração |
+| `--theme=Dark\|Light\|Glass\|Cyberpunk\|BaldursGate\|GtaVI` | Tema inicial do modo demonstração |
 
 > 📸 As imagens do README (`docs/*.png`) devem ser geradas no modo demonstração. Nunca use prints com o seu perfil ou a sua lista de desejos reais.
 
@@ -124,13 +124,13 @@ SteamWishlistWidget/
 │   └── SteamWishlistWidget/             Interface em Avalonia
 │       ├── Program.cs                   Ponto de entrada: cópia única e erros globais
 │       ├── App.axaml(.cs)               Monta os serviços (composition root) e aplica o tema
-│       ├── Assets/                      icon.ico (ícone do .exe e das janelas) e Fonts/ (JetBrains Mono embutida)
+│       ├── Assets/                      icon.ico (ícone do .exe e das janelas) e Fonts/ (JetBrains Mono e Exo 2 embutidas)
 │       ├── Controls/RemoteImage.cs      Carrega as capas dos jogos da internet
 │       ├── Converters/                  Conversores de binding (ex.: RadioButton ↔ valor)
 │       ├── Platform/                    Escolha da implementação por sistema e timer da interface
 │       │   └── Windows/                 Registro (iniciar com o Windows), notificações e cantos da janela (DWM)
 │       ├── Styles/                      Controls.axaml (estilos) e Icons.axaml (ícones vetoriais)
-│       ├── Themes/                      Dark.axaml, Light.axaml, Glass.axaml, ThemeManager e ThemeService
+│       ├── Themes/                      Paletas, ThemeOption, ThemeManager e ThemeService
 │       └── Views/                       MainWindow, SettingsWindow e DialogService
 └── tests/SteamWishlistWidget.Tests/     Testes do núcleo (rodam em Windows e Linux)
     ├── Fakes/                           Versões falsas dos serviços (sem internet, disco ou registro)
@@ -221,13 +221,16 @@ Observações:
 
 ## Temas e estilos
 
+- **Tipografia**: use `UiFont` (Exo 2) para nomes, textos e controles e `MonoFont` (JetBrains Mono) para títulos, seções, preços e indicadores. O painel tem 376 px e cada linha usa `WidgetViewModel.RowHeight` (46 px).
+- **Prévia**: o seletor em duas colunas usa `ThemeOption.All`. `ThemeManager.Applied` sincroniza o desfoque e as margens da janela principal durante a prévia e ao cancelar.
+
 - **Cores**: cada tema é um `ResourceDictionary` em `Themes/` com as mesmas chaves (`TextMain`, `PanelBackground`, `Accent`...). `Glass.axaml` reaproveita o `Dark.axaml` e só troca o fundo do painel.
 - **Troca de tema**: `ThemeManager.Apply` adiciona o dicionário do tema em `Application.Resources.MergedDictionaries` (e remove o anterior) e ajusta a variante clara/escura dos controles padrão do Fluent. Por isso as cores devem ser usadas sempre com `{DynamicResource ...}`.
 - **Estilos**: `Styles/Controls.axaml` tem os estilos (classes `icon`, `pill`, `round`, `segmentTrack`) e os `ControlTheme` do controle segmentado (`SegmentTheme`) e do interruptor (`SwitchTheme`). Os ícones são caminhos vetoriais em `Styles/Icons.axaml`, para não depender de fontes de ícones do Windows.
 - **Capas dos jogos**: o Avalonia não carrega imagens da internet sozinho; `Controls/RemoteImage.cs` faz isso (`ctl:RemoteImage.Url="{Binding ImageUrl}"`), com cache em memória e só de servidores da Steam.
 - **Efeito vidro**: `TransparencyLevelHint = AcrylicBlur` do Avalonia. No Windows, o tema Vidro liga a moldura "só borda" do sistema (`WindowDecorations.BorderOnly`), que arredonda os cantos com o raio nativo do Windows 11 (8 px) e corta o desfoque nessa curva; `Platform/Windows/WindowsCorners.cs` desliga o contorno claro do sistema.
 
-> ⚠️ O desfoque do Windows cobre o retângulo inteiro da janela e ignora cantos desenhados pela interface. O único recorte que ele respeita é o arredondamento nativo da moldura. Por isso, no tema Vidro, o painel usa `WindowsCorners.SystemCornerRadius` (8 px) em vez dos 20 px dos outros temas. Para conferir os cantos, coloque o widget sobre um fundo listrado: um fundo liso desfocado continua igual e esconde o problema.
+> ⚠️ O desfoque do Windows cobre o retângulo inteiro da janela e ignora cantos desenhados pela interface. O único recorte que ele respeita é o arredondamento nativo da moldura. Por isso, no tema Vidro, o painel usa `WindowsCorners.SystemCornerRadius` (8 px) em vez dos 18 px dos outros temas. Para conferir os cantos, coloque o widget sobre um fundo listrado: um fundo liso desfocado continua igual e esconde o problema.
 
 > ⚠️ O Avalonia compila os `ResourceInclude` do XAML, e eles deixam de ser identificáveis depois. Por isso o tema não é declarado no `App.axaml`: o `ThemeManager` guarda a referência do dicionário que ele mesmo adicionou.
 
@@ -341,7 +344,7 @@ O workflow lê a versão, **para se a release `v<Version>` já existir** (é pre
 
 1. Crie `Themes/NomeDoTema.axaml` com todas as chaves de cor
 2. Adicione o nome em `Core/Models/ThemeNames.cs` (incluindo em `Normalize`)
-3. Adicione a opção no segmentado de tema em `Views/SettingsWindow.axaml`
+3. Adicione o nome e as cores da amostra em `Themes/ThemeOption.cs`
 
 ### Adicionar um novo idioma da loja
 
@@ -366,7 +369,7 @@ O workflow lê a versão, **para se a release `v<Version>` já existir** (é pre
    dotnet build SteamWishlistWidget.sln
    dotnet test SteamWishlistWidget.sln
    ```
-5. Abra o widget e confira a mudança na tela, nos três temas se mexeu em visual
+5. Abra o widget e confira a mudança na tela, nos seis temas se mexeu em visual
 6. Abra um pull request **para a `develop`**. O modelo de PR já traz um checklist; preencha o que mudou, por quê e, se for visual, prints do modo demonstração.
 
 ## Depuração

@@ -19,6 +19,18 @@ public sealed class SettingsStoreTests : IDisposable
             Directory.Delete(_folder, recursive: true);
     }
 
+    [Theory]
+    [InlineData(ThemeNames.Cyberpunk)]
+    [InlineData(ThemeNames.BaldursGate)]
+    [InlineData(ThemeNames.GtaVI)]
+    public void Save_Load_PreservesGameTheme(string theme)
+    {
+        var store = new SettingsStore(ConfigPath, _protector);
+        store.Save(new AppSettings { Theme = theme });
+
+        Assert.Equal(theme, store.Load().Theme);
+    }
+
     [Fact]
     public void Save_EncryptsSteamId_AndLoadRestoresIt()
     {
