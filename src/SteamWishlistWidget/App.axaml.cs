@@ -64,7 +64,7 @@ public partial class App : Application
 
         var settings = store.Load();
         var themes = new ThemeService();
-        var launcher = new StoreLauncher();
+        var launcher = new StoreLauncher(new BrowserLauncher());
         var dialogs = new DialogService(steam, store, startup, themes, launcher);
 
         // As cores precisam existir antes da primeira janela ser criada.
