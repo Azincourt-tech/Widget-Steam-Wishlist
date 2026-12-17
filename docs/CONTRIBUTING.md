@@ -4,6 +4,8 @@ Este documento explica como o **Steam Wishlist Widget** funciona por dentro e co
 
 ## Sumário
 
+- [Delegação e revisão no Codex](AGENTES-CODEX.md)
+- [Guia de design e componentes](../DESIGN.md)
 - [O que aceitamos](#o-que-aceitamos)
 - [Requisitos](#requisitos)
 - [Primeiros passos](#primeiros-passos)
