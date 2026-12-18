@@ -66,7 +66,7 @@ public sealed partial class SteamApiClient : ISteamApiClient
             deals.AddRange(ParseStoreItems(storeJson));
         }
 
-        return WishlistSorter.Sort(deals, settings.OnlyDiscounted);
+        return WishlistSorter.Sort(deals, settings.OnlyDiscounted, settings.MaxPriceCents);
     }
 
     private static string BuildStoreItemsUrl(IEnumerable<int> appIds, AppSettings settings)
@@ -147,7 +147,9 @@ public sealed partial class SteamApiClient : ISteamApiClient
             if (finalPrice is null)
                 continue;
 
-            long.TryParse(GetString(price, "final_price_in_cents"), out var finalCents);
+            var finalCents = long.TryParse(GetString(price, "final_price_in_cents"), out var cents) && cents >= 0
+                ? cents
+                : GameDeal.UnknownFinalCents;
             var discount = price.TryGetProperty("discount_pct", out var pct) && pct.ValueKind == JsonValueKind.Number
                 ? Math.Clamp(pct.GetInt32(), 0, 100)
                 : 0;

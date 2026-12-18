@@ -32,6 +32,22 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void MaxPrice_LegacySettingsHaveNoLimit_AndCentsRoundTrip()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(ConfigPath, """{"VisibleRows":8}""");
+        var store = new SettingsStore(ConfigPath, _protector);
+        var settings = store.Load();
+        Assert.Null(settings.MaxPriceCents);
+        settings.MaxPriceCents = 4999;
+        store.Save(settings);
+        Assert.Equal(4999L, new SettingsStore(ConfigPath, _protector).Load().MaxPriceCents);
+        settings.MaxPriceCents = -1;
+        store.Save(settings);
+        Assert.Null(store.Load().MaxPriceCents);
+    }
+
+    [Fact]
     public void OpenInBrowser_DefaultsToDetailsForLegacySettings_AndPersistsChoice()
     {
         Directory.CreateDirectory(_folder);

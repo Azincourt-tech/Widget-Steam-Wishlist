@@ -96,13 +96,17 @@ Use as miniaturas para explorar as imagens. O suporte a controle e os sistemas c
 
 Use ← e → com o foco na galeria ou nas abas. Pressione Esc para fechar a janela. Para acessar a loja, escolha **Abrir na Steam**. Se preferir ir direto para a loja ao clicar no jogo, selecione **Configurações → Ao clicar em um jogo → Abrir na loja** e salve.
 
-| Detalhes do jogo | Configurações |
-|---|---|
-| <img src="docs/game-details.png" alt="Galeria, compatibilidade e oferta de um jogo de demonstração" width="360" /> | <img src="docs/settings.png" alt="Configurações com o seletor de temas aberto" width="360" /> |
+Quando há espaço, a galeria fica ao lado das abas. Em telas estreitas, o conteúdo aparece em uma coluna com rolagem.
+
+![Galeria, compatibilidade e oferta de um jogo de demonstração](docs/game-details.png)
 
 ---
 
 ## ⚙️ Configurações
+
+Em telas largas, as opções de aparência, perfil e loja ficam à esquerda. As opções da lista e do sistema ficam à direita. Em telas estreitas, os grupos aparecem em sequência.
+
+![Configurações com o seletor de temas aberto](docs/settings.png)
 
 Abra **Mais ações (⋯) → Configurações** ou clique com o botão direito e escolha **Configurações**.
 
@@ -116,8 +120,13 @@ Abra **Mais ações (⋯) → Configurações** ou clique com o botão direito e
 | **Jogos visíveis** | 3, 5, 8, 10 ou 15 antes da rolagem |
 | **Atualizar a cada** | 15 min, 30 min, 1 h, 3 h |
 | **Mostrar só promoções** | Esconde os jogos sem desconto |
+| **Preço máximo** | Mostra jogos com preço final até o valor informado, inclusive. Deixe em branco para remover o limite. |
 | **Iniciar com o Windows** | Liga ou desliga |
 | **Avisar sobre novas promoções** | Liga ou desliga (vem ligado) |
+
+Em **Configurações → Lista**, digite o preço na moeda da loja, sem símbolo nem separador de milhar. Por exemplo, com a loja brasileira, `50`, `50,00` e `50.00` incluem jogos de até R$ 50,00. Combine com **Mostrar só promoções** para ver apenas os jogos com desconto nessa faixa. O contador e os avisos seguem o filtro.
+
+Trocar o país limpa o campo para evitar que o mesmo valor seja aplicado em outra moeda. Informe um novo limite antes de salvar ou clique em **Cancelar** para manter as preferências anteriores.
 
 ---
 

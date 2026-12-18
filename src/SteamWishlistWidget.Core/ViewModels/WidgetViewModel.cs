@@ -25,6 +25,8 @@ public sealed partial class WidgetViewModel : ObservableObject
     private readonly INotificationService _notifications;
     private readonly IUiTimer _timer;
     private readonly SaleAlertTracker _saleAlerts = new();
+    private (string? SteamId, string Language, string CountryCode, long? MaxPriceCents)? _saleAlertContext;
+    private (string? SteamId, string Language, string CountryCode, bool OnlyDiscounted, long? MaxPriceCents)? _displayedQuery;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly bool _initialized;
     private bool _loading;
@@ -146,20 +148,40 @@ public sealed partial class WidgetViewModel : ObservableObject
         StatusMessage = "Carregando lista de desejos...";
         try
         {
-            var deals = await _steam.GetWishlistDealsAsync(_settings, _lifetime.Token);
-            Deals = deals;
-            OnSaleCount = deals.Count(d => d.IsDiscounted);
-            Subtitle = $"{OnSaleCount} de {deals.Count} em promoção · {DateTime.Now:HH:mm}";
-            StatusMessage = deals.Count == 0 ? "Nenhum jogo da lista está em promoção agora." : null;
-            NotifyNewSales(deals);
-        }
-        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
-        {
-            // Widget fechando.
-        }
-        catch (Exception ex)
-        {
-            StatusMessage = $"Não foi possível carregar: {FriendlyError(ex)}";
+            while (!_lifetime.IsCancellationRequested)
+            {
+                // As configurações podem mudar enquanto um lote já está em trânsito.
+                var snapshot = _settings.Clone();
+                var query = WishlistQuery(snapshot);
+                DiscardStaleDeals();
+                try
+                {
+                    var deals = await _steam.GetWishlistDealsAsync(snapshot, _lifetime.Token);
+                    _lifetime.Token.ThrowIfCancellationRequested();
+                    if (query != WishlistQuery(_settings))
+                        continue;
+
+                    _displayedQuery = query;
+                    Deals = deals;
+                    OnSaleCount = deals.Count(d => d.IsDiscounted);
+                    Subtitle = $"{OnSaleCount} de {deals.Count} em promoção · {DateTime.Now:HH:mm}";
+                    StatusMessage = deals.Count == 0 ? EmptyListMessage(snapshot) : null;
+                    NotifyNewSales(deals, snapshot);
+                }
+                catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+                {
+                    // Widget fechando.
+                }
+                catch (Exception ex)
+                {
+                    if (query != WishlistQuery(_settings))
+                        continue;
+
+                    StatusMessage = $"Não foi possível carregar: {FriendlyError(ex)}";
+                }
+
+                break;
+            }
         }
         finally
         {
@@ -209,7 +231,7 @@ public sealed partial class WidgetViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenSettingsAsync()
     {
-        var previous = (_settings.SteamId, _settings.Language, _settings.CountryCode, _settings.OnlyDiscounted);
+        var previous = WishlistQuery(_settings);
 
         var saved = await _dialogs.ShowSettingsAsync(_settings);
 
@@ -220,6 +242,7 @@ public sealed partial class WidgetViewModel : ObservableObject
             return;
 
         ApplyListSettings();
+        DiscardStaleDeals();
         if (string.IsNullOrEmpty(_settings.SteamId))
             return;
 
@@ -229,11 +252,7 @@ public sealed partial class WidgetViewModel : ObservableObject
             _timer.Start();
         }
 
-        var current = (_settings.SteamId, _settings.Language, _settings.CountryCode, _settings.OnlyDiscounted);
-
-        // Outro perfil ou outra loja: a próxima leitura vira a nova base, sem avisar o que já estava em promoção.
-        if ((current.SteamId, current.Language, current.CountryCode) != (previous.SteamId, previous.Language, previous.CountryCode))
-            _saleAlerts.Reset();
+        var current = WishlistQuery(_settings);
 
         if (current != previous || Deals.Count == 0)
             await RefreshAsync();
@@ -268,8 +287,37 @@ public sealed partial class WidgetViewModel : ObservableObject
 
     // ---- Auxiliares ----
 
+    private static (string? SteamId, string Language, string CountryCode, bool OnlyDiscounted, long? MaxPriceCents)
+        WishlistQuery(AppSettings settings) =>
+        (settings.SteamId, settings.Language, settings.CountryCode, settings.OnlyDiscounted, settings.MaxPriceCents);
+
+    private void DiscardStaleDeals()
+    {
+        if (_displayedQuery is null || _displayedQuery == WishlistQuery(_settings))
+            return;
+
+        // Uma resposta da configuração anterior não deve aparecer sob os critérios atuais.
+        _displayedQuery = null;
+        Deals = [];
+        OnSaleCount = 0;
+        Subtitle = "Steam";
+    }
+
+    private static string EmptyListMessage(AppSettings settings)
+    {
+        if (settings.MaxPriceCents is not null)
+            return settings.OnlyDiscounted
+                ? "Nenhum jogo em promoção dentro do limite de preço."
+                : "Nenhum jogo dentro do limite de preço.";
+
+        return settings.OnlyDiscounted
+            ? "Nenhum jogo da lista está em promoção agora."
+            : "Nenhum jogo da lista está disponível na loja agora.";
+    }
+
     private void ShowSetup()
     {
+        _displayedQuery = null;
         Deals = [];
         Subtitle = "Conecte seu perfil";
         OnSaleCount = 0;
@@ -294,8 +342,16 @@ public sealed partial class WidgetViewModel : ObservableObject
     /// Avisa os jogos que entraram em promoção desde a leitura anterior. A base é atualizada
     /// mesmo com os avisos desligados, para não avisar de uma vez tudo o que mudou ao religar.
     /// </summary>
-    private void NotifyNewSales(IReadOnlyList<GameDeal> deals)
+    private void NotifyNewSales(IReadOnlyList<GameDeal> deals, AppSettings snapshot)
     {
+        // Ao mudar perfil, loja ou limite, a primeira leitura válida é a nova base.
+        var context = (snapshot.SteamId, snapshot.Language, snapshot.CountryCode, snapshot.MaxPriceCents);
+        if (_saleAlertContext != context)
+        {
+            _saleAlerts.Reset();
+            _saleAlertContext = context;
+        }
+
         var entered = _saleAlerts.Update(deals);
         if (!_settings.Notifications)
             return;

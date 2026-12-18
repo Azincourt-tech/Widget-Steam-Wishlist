@@ -10,7 +10,7 @@ public sealed class SaleAlertTracker
 {
     private HashSet<int>? _onSale;
 
-    /// <summary>Esquece a base (troca de perfil, país ou idioma): a próxima leitura volta a ser só base.</summary>
+    /// <summary>Esquece a base (troca de perfil, loja ou limite de preço): a próxima leitura volta a ser só base.</summary>
     public void Reset() => _onSale = null;
 
     public IReadOnlyList<GameDeal> Update(IReadOnlyList<GameDeal> deals)

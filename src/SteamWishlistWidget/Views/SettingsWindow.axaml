@@ -7,7 +7,7 @@
         x:DataType="vm:SettingsViewModel"
         Title="Configurações"
         Icon="/Assets/icon.ico"
-        Width="442"
+        Width="836"
         SizeToContent="Height"
         WindowDecorations="None"
         Background="Transparent"
@@ -126,130 +126,147 @@
             </Grid>
 
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel>
-                    <TextBlock Classes="section" Text="Aparência" />
-                    <Border Classes="card">
-                        <StackPanel>
-                            <Grid Classes="row">
-                                <TextBlock Classes="label" Text="Tema" />
-                                <ToggleButton Name="ThemePicker" HorizontalAlignment="Right" CornerRadius="8"
-                                              AutomationProperties.Name="Escolher tema" Background="{DynamicResource ButtonFill}"
-                                              Foreground="{DynamicResource TextMain}" BorderThickness="0" Padding="10,5">
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <ContentControl Content="{Binding #ThemeList.SelectedItem}" ContentTemplate="{StaticResource ThemeSample}" />
-                                        <PathIcon Width="10" Height="6" Data="M0,0 L5,5 L10,0 L8,0 L5,3 L2,0 Z" />
-                                    </StackPanel>
-                                </ToggleButton>
-                            </Grid>
-                            <ListBox Name="ThemeList" ItemsSource="{x:Static themes:ThemeOption.All}" AutomationProperties.Name="Temas"
-                                     IsVisible="{Binding #ThemePicker.IsChecked}" Background="Transparent" BorderThickness="0"
-                                     ItemTemplate="{StaticResource ThemeSample}" SelectionMode="AlwaysSelected">
-                                <ListBox.ItemsPanel>
-                                    <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
-                                </ListBox.ItemsPanel>
-                            </ListBox>
-                            <Border Classes="divider" />
-                            <Grid Classes="row">
-                                <TextBlock Classes="label" Text="Ao clicar em um jogo" />
-                                <Border Classes="segmentTrack">
-                                    <StackPanel Orientation="Horizontal">
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="OpenGame" Content="Ver detalhes"
-                                                     IsChecked="{Binding OpenInBrowser, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=False}" />
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="OpenGame" Content="Abrir na loja"
-                                                     IsChecked="{Binding OpenInBrowser, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=True}" />
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="18" RowDefinitions="Auto,Auto">
+                    <StackPanel Name="AccountColumn">
+                        <TextBlock Classes="section" Text="Aparência" />
+                        <Border Classes="card">
+                            <StackPanel>
+                                <Grid Classes="row">
+                                    <TextBlock Classes="label" Text="Tema" />
+                                    <ToggleButton Name="ThemePicker" HorizontalAlignment="Right" CornerRadius="8"
+                                                  AutomationProperties.Name="Escolher tema" Background="{DynamicResource ButtonFill}"
+                                                  Foreground="{DynamicResource TextMain}" BorderThickness="0" Padding="10,5">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <ContentControl Content="{Binding #ThemeList.SelectedItem}" ContentTemplate="{StaticResource ThemeSample}" />
+                                            <PathIcon Width="10" Height="6" Data="M0,0 L5,5 L10,0 L8,0 L5,3 L2,0 Z" />
+                                        </StackPanel>
+                                    </ToggleButton>
+                                </Grid>
+                                <ListBox Name="ThemeList" ItemsSource="{x:Static themes:ThemeOption.All}" AutomationProperties.Name="Temas"
+                                         IsVisible="{Binding #ThemePicker.IsChecked}" Background="Transparent" BorderThickness="0"
+                                         ItemTemplate="{StaticResource ThemeSample}" SelectionMode="AlwaysSelected">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                </ListBox>
+                                <Border Classes="divider" />
+                                <Grid Classes="row">
+                                    <TextBlock Classes="label" Text="Ao clicar em um jogo" />
+                                    <Border Classes="segmentTrack">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="OpenGame" Content="Ver detalhes"
+                                                         IsChecked="{Binding OpenInBrowser, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=False}" />
+                                            <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="OpenGame" Content="Abrir na loja"
+                                                         IsChecked="{Binding OpenInBrowser, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=True}" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
 
-                    <!-- Conta -->
-                    <TextBlock Classes="section" Text="Perfil Steam" />
-                    <Border Classes="card" Padding="12,10">
-                        <StackPanel>
-                            <TextBox Classes="round" FontSize="12" AutomationProperties.Name="Perfil Steam" Text="{Binding ProfileInput}" />
-                            <TextBlock Classes="hint" Text="Link do perfil ou SteamID64" TextWrapping="Wrap" Margin="2,6,0,0" />
-                        </StackPanel>
-                    </Border>
+                        <!-- Conta -->
+                        <TextBlock Classes="section" Text="Perfil Steam" />
+                        <Border Classes="card" Padding="12,10">
+                            <StackPanel>
+                                <TextBox Classes="round" FontSize="12" AutomationProperties.Name="Perfil Steam" Text="{Binding ProfileInput}" />
+                                <TextBlock Classes="hint" Text="Link do perfil ou SteamID64" TextWrapping="Wrap" Margin="2,6,0,0" />
+                            </StackPanel>
+                        </Border>
 
-                    <!-- Loja -->
-                    <TextBlock Classes="section" Text="Loja" />
-                    <Border Classes="card">
-                        <StackPanel>
-                            <Grid Classes="row">
-                                <TextBlock Classes="label" Text="Idioma da loja" />
-                                <ComboBox Name="LanguagePicker" Classes="store" AutomationProperties.Name="Idioma da loja" />
-                            </Grid>
-                            <Border Classes="divider" />
-                            <Grid Classes="row">
-                                <TextBlock Classes="label" Text="País da loja" />
-                                <ComboBox Name="CountryPicker" Classes="store" AutomationProperties.Name="País da loja" />
-                            </Grid>
-                        </StackPanel>
-                    </Border>
+                        <!-- Loja -->
+                        <TextBlock Classes="section" Text="Loja" />
+                        <Border Classes="card">
+                            <StackPanel>
+                                <Grid Classes="row">
+                                    <TextBlock Classes="label" Text="Idioma da loja" />
+                                    <ComboBox Name="LanguagePicker" Classes="store" AutomationProperties.Name="Idioma da loja" />
+                                </Grid>
+                                <Border Classes="divider" />
+                                <Grid Classes="row">
+                                    <TextBlock Classes="label" Text="País da loja" />
+                                    <ComboBox Name="CountryPicker" Classes="store" AutomationProperties.Name="País da loja" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
 
-                    <!-- Lista -->
-                    <TextBlock Classes="section" Text="Lista" />
-                    <Border Classes="card">
-                        <StackPanel>
-                            <Grid Classes="row">
-                                <TextBlock Classes="label" Text="Jogos visíveis" />
-                                <Border Classes="segmentTrack">
-                                    <StackPanel Orientation="Horizontal">
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Rows" Content="3"
-                                                     IsChecked="{Binding VisibleRows, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=3}" />
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Rows" Content="5"
-                                                     IsChecked="{Binding VisibleRows, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=5}" />
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Rows" Content="8"
-                                                     IsChecked="{Binding VisibleRows, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=8}" />
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Rows" Content="10"
-                                                     IsChecked="{Binding VisibleRows, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=10}" />
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Rows" Content="15"
-                                                     IsChecked="{Binding VisibleRows, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=15}" />
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                            <Border Classes="divider" />
-                            <Grid Classes="row">
-                                <TextBlock Classes="label" Text="Atualizar a cada" />
-                                <Border Classes="segmentTrack">
-                                    <StackPanel Orientation="Horizontal">
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Interval" Content="15m"
-                                                     IsChecked="{Binding RefreshMinutes, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=15}" />
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Interval" Content="30m"
-                                                     IsChecked="{Binding RefreshMinutes, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=30}" />
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Interval" Content="1h"
-                                                     IsChecked="{Binding RefreshMinutes, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=60}" />
-                                        <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Interval" Content="3h"
-                                                     IsChecked="{Binding RefreshMinutes, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=180}" />
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                            <Border Classes="divider" />
-                            <Grid Classes="row">
-                                <TextBlock Classes="label" Text="Mostrar só promoções" />
-                                <CheckBox Theme="{StaticResource SwitchTheme}" VerticalAlignment="Center" AutomationProperties.Name="Mostrar só promoções" IsChecked="{Binding OnlyDiscounted}" />
-                            </Grid>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel Name="OptionsColumn" Grid.Column="1">
+                        <!-- Lista -->
+                        <TextBlock Classes="section" Text="Lista" />
+                        <Border Classes="card">
+                            <StackPanel>
+                                <Grid Classes="row">
+                                    <TextBlock Classes="label" Text="Jogos visíveis" />
+                                    <Border Classes="segmentTrack">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Rows" Content="3"
+                                                         IsChecked="{Binding VisibleRows, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=3}" />
+                                            <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Rows" Content="5"
+                                                         IsChecked="{Binding VisibleRows, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=5}" />
+                                            <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Rows" Content="8"
+                                                         IsChecked="{Binding VisibleRows, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=8}" />
+                                            <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Rows" Content="10"
+                                                         IsChecked="{Binding VisibleRows, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=10}" />
+                                            <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Rows" Content="15"
+                                                         IsChecked="{Binding VisibleRows, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=15}" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                                <Border Classes="divider" />
+                                <Grid Classes="row">
+                                    <TextBlock Classes="label" Text="Atualizar a cada" />
+                                    <Border Classes="segmentTrack">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Interval" Content="15m"
+                                                         IsChecked="{Binding RefreshMinutes, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=15}" />
+                                            <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Interval" Content="30m"
+                                                         IsChecked="{Binding RefreshMinutes, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=30}" />
+                                            <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Interval" Content="1h"
+                                                         IsChecked="{Binding RefreshMinutes, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=60}" />
+                                            <RadioButton Theme="{StaticResource SegmentTheme}" GroupName="Interval" Content="3h"
+                                                         IsChecked="{Binding RefreshMinutes, Converter={x:Static conv:ValueEqualsConverter.Instance}, ConverterParameter=180}" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                                <Border Classes="divider" />
+                                <Grid Classes="row">
+                                    <TextBlock Classes="label" Text="Mostrar só promoções" />
+                                    <CheckBox Theme="{StaticResource SwitchTheme}" VerticalAlignment="Center" AutomationProperties.Name="Mostrar só promoções" IsChecked="{Binding OnlyDiscounted}" />
+                                </Grid>
+                                <Border Classes="divider" />
+                                <Grid Classes="row" ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Preço máximo" />
+                                    <TextBox Grid.Column="1" Classes="round" Width="150" VerticalAlignment="Center"
+                                             FontFamily="{StaticResource MonoFont}" FontSize="12" TextAlignment="Right"
+                                             PlaceholderText="Ex. 50,00" PlaceholderForeground="{DynamicResource TextDim}"
+                                             AutomationProperties.Name="Preço máximo" AutomationProperties.HelpText="{Binding MaxPriceHint}"
+                                             Text="{Binding MaxPriceInput, Mode=TwoWay}">
+                                        <TextBox.Resources>
+                                            <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+                                        </TextBox.Resources>
+                                    </TextBox>
+                                </Grid>
+                                <TextBlock Classes="hint" Text="{Binding MaxPriceHint}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                            </StackPanel>
+                        </Border>
 
-                    <!-- Sistema -->
-                    <TextBlock Classes="section" Text="Sistema" />
-                    <Border Classes="card">
-                        <StackPanel>
-                            <Grid Classes="row">
-                                <TextBlock Classes="label" Text="Iniciar com o Windows" />
-                                <CheckBox Theme="{StaticResource SwitchTheme}" VerticalAlignment="Center" AutomationProperties.Name="Iniciar com o Windows" IsChecked="{Binding StartWithWindows}" />
-                            </Grid>
-                            <Border Classes="divider" />
-                            <Grid Classes="row">
-                                <TextBlock Classes="label" Text="Avisar sobre novas promoções" />
-                                <CheckBox Theme="{StaticResource SwitchTheme}" VerticalAlignment="Center" AutomationProperties.Name="Avisar sobre novas promoções" IsChecked="{Binding Notifications}" />
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                </StackPanel>
+                        <!-- Sistema -->
+                        <TextBlock Classes="section" Text="Sistema" />
+                        <Border Classes="card">
+                            <StackPanel>
+                                <Grid Classes="row">
+                                    <TextBlock Classes="label" Text="Iniciar com o Windows" />
+                                    <CheckBox Theme="{StaticResource SwitchTheme}" VerticalAlignment="Center" AutomationProperties.Name="Iniciar com o Windows" IsChecked="{Binding StartWithWindows}" />
+                                </Grid>
+                                <Border Classes="divider" />
+                                <Grid Classes="row">
+                                    <TextBlock Classes="label" Text="Avisar sobre novas promoções" />
+                                    <CheckBox Theme="{StaticResource SwitchTheme}" VerticalAlignment="Center" AutomationProperties.Name="Avisar sobre novas promoções" IsChecked="{Binding Notifications}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
             </ScrollViewer>
             <TextBlock Grid.Row="2" Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" FontSize="13" TextWrapping="Wrap"
                        Margin="4,12,4,0" IsVisible="{Binding HasError}" />

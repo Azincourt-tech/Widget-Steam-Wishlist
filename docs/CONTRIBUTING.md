@@ -225,6 +225,7 @@ Observações:
 
 - A lista de desejos só é retornada se os **detalhes do jogo** do perfil forem públicos. Caso contrário a resposta vem vazia.
 - Jogos sem `best_purchase_option` (não lançados, gratuitos ou indisponíveis na região) são ignorados.
+- `WishlistSorter.Sort` combina `OnlyDiscounted` com o limite inclusivo `MaxPriceCents` antes de ordenar. Tanto a Steam quanto a demonstração usam o preço final em centavos. Quando o limite está ativo, jogos sem preço numérico válido ficam fora da lista.
 - As imagens são montadas a partir de `asset_url_format` e só são aceitas se apontarem para os servidores de imagem da Steam.
 - A leitura das respostas fica em métodos **estáticos**, separada do acesso à internet, para ser testada com JSON/XML de exemplo.
 
@@ -344,6 +345,12 @@ O workflow lê a versão, **para se a release `v<Version>` já existir** (é pre
 **Falhas de segurança** são reportadas em particular, pela aba Security do repositório (veja [SECURITY.md](../SECURITY.md)).
 
 ## Receitas comuns
+
+### Filtro por preço máximo
+
+O `SettingsViewModel` aceita valores sem agrupamento, com vírgula ou ponto e até duas casas decimais. A conversão para centavos preserva o valor exato. O campo vazio corresponde a `null`, inclusive para configurações antigas. Zero é um limite válido. `AppSettings.Normalize` descarta limites negativos.
+
+Ao trocar o país, a edição perde o limite anterior, sem conversão cambial. Cancelar preserva as configurações salvas. Uma mudança no limite reinicia a base de avisos para evitar notificações sobre ofertas que já existiam.
 
 ### Adicionar uma nova opção de configuração
 

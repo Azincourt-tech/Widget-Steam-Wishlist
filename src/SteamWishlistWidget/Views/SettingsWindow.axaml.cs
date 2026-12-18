@@ -34,8 +34,8 @@ public partial class SettingsWindow : Window
         ConfigureStorePicker(CountryPicker, StoreLocaleOptions.Countries(viewModel.CountryCode),
             viewModel.CountryCode, code => viewModel.CountryCode = code);
 
-        if (Screens.Primary is { } screen)
-            MaxHeight = screen.WorkingArea.Height / screen.Scaling - 16;
+        DialogLayout.TrackScreen(this, screen =>
+            DialogLayout.Arrange(this, screen, 442, AccountColumn, OptionsColumn));
 
         AddHandler(PointerPressedEvent, (_, e) =>
         {

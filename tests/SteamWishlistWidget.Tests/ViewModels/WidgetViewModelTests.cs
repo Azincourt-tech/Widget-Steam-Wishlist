@@ -52,6 +52,88 @@ public class WidgetViewModelTests
     }
 
     [Fact]
+    public async Task ChangingPriceLimit_ReloadsAndDoesNotAnnounceExistingSales()
+    {
+        _steam.Deals = [Deal(1, 50)];
+        var vm = Create(new AppSettings { SteamId = SteamId, MaxPriceCents = 1000 });
+        await vm.InitializeAsync();
+        _dialogs.OnShowSettings = settings =>
+        {
+            settings.MaxPriceCents = null;
+            _steam.Deals.Add(Deal(2, 20) with { FinalCents = 1500 });
+            return true;
+        };
+        await vm.OpenSettingsCommand.ExecuteAsync(null);
+        Assert.Equal(2, _steam.WishlistCalls);
+        Assert.Equal(2, vm.OnSaleCount);
+        Assert.Empty(_notifications.Notified);
+        _steam.Deals.Add(Deal(3, 10));
+        await vm.RefreshCommand.ExecuteAsync(null);
+        Assert.Single(_notifications.Notified);
+        vm.Shutdown();
+    }
+
+    [Fact]
+    public async Task FailedRefresh_KeepsOnlyResultsForCurrentCriteria()
+    {
+        _steam.Deals = [Deal(1, 50)];
+        var vm = Create(new AppSettings { SteamId = SteamId });
+        await vm.InitializeAsync();
+        _steam.WishlistError = new HttpRequestException();
+        await vm.RefreshCommand.ExecuteAsync(null);
+        Assert.Single(vm.Deals);
+        Assert.True(vm.HasSaleBadge);
+        _dialogs.OnShowSettings = settings =>
+        {
+            settings.MaxPriceCents = 999;
+            return true;
+        };
+        await vm.OpenSettingsCommand.ExecuteAsync(null);
+        Assert.Empty(vm.Deals);
+        Assert.False(vm.HasSaleBadge);
+        Assert.DoesNotContain("1 de 1", vm.Subtitle);
+        Assert.Contains("sem conexão", vm.StatusMessage);
+        vm.Shutdown();
+    }
+
+    [Fact]
+    public async Task LimitChangedDuringLoad_DiscardsOutdatedResult()
+    {
+        var pending = new TaskCompletionSource<List<GameDeal>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var requests = new List<AppSettings>();
+        _steam.Wishlist = (settings, _) =>
+        {
+            requests.Add(settings);
+            return requests.Count == 1 ? pending.Task : Task.FromResult<List<GameDeal>>([Deal(2, 25)]);
+        };
+        var vm = Create(new AppSettings { SteamId = SteamId });
+        var loading = vm.InitializeAsync();
+        _dialogs.OnShowSettings = settings =>
+        {
+            settings.MaxPriceCents = 1000;
+            return true;
+        };
+        await vm.OpenSettingsCommand.ExecuteAsync(null);
+        pending.SetResult([Deal(1, 50) with { FinalCents = 2000 }]);
+        await loading;
+        Assert.Equal([null, 1000L], requests.Select(s => s.MaxPriceCents));
+        Assert.Equal(2, Assert.Single(vm.Deals).AppId);
+        Assert.Empty(_notifications.Notified);
+        vm.Shutdown();
+    }
+
+    [Fact]
+    public async Task EmptyFilteredList_ExplainsPriceLimit()
+    {
+        var vm = Create(new AppSettings { SteamId = SteamId, MaxPriceCents = 1 });
+        await vm.InitializeAsync();
+        Assert.True(vm.HasStatus);
+        Assert.Contains("preço", vm.StatusMessage, StringComparison.OrdinalIgnoreCase);
+        Assert.False(vm.HasSaleBadge);
+        vm.Shutdown();
+    }
+
+    [Fact]
     public async Task Refresh_NetworkError_ShowsFriendlyMessage()
     {
         _steam.WishlistError = new HttpRequestException("falhou");

@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform;
 using Avalonia.VisualTree;
 using SteamWishlistWidget.ViewModels;
 
@@ -16,17 +17,10 @@ public partial class GameDetailsWindow : Window
     public GameDetailsWindow(GameDetailsViewModel vm) : this()
     {
         DataContext = vm;
-        if (Screens.Primary is { } screen)
-            MaxHeight = Math.Max(1, screen.WorkingArea.Height / screen.Scaling - 12);
+        DialogLayout.TrackScreen(this, ApplyLayout);
 
         vm.PropertyChanged += OnDetailsChanged;
-        Opened += async (_, _) =>
-        {
-            if (Screens.ScreenFromWindow(this) is { } current)
-                MaxHeight = Math.Max(1, current.WorkingArea.Height / current.Scaling - 12);
-
-            await vm.LoadCommand.ExecuteAsync(null);
-        };
+        Opened += async (_, _) => await vm.LoadCommand.ExecuteAsync(null);
         Closed += (_, _) =>
         {
             vm.PropertyChanged -= OnDetailsChanged;
@@ -35,6 +29,20 @@ public partial class GameDetailsWindow : Window
 
         TitleBar.PointerPressed += OnPointerPressedForDrag;
         AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
+    }
+
+    private void ApplyLayout(Screen screen)
+    {
+        var wide = DialogLayout.Arrange(this, screen, 452, GalleryColumn, Information);
+        Height = wide ? 484 : 760;
+        Information.Margin = wide ? default : new Thickness(0, 13, 0, 0);
+
+        // Em telas estreitas a nota ocupa a linha inteira acima do preço e da ação.
+        OfferLayout.ColumnDefinitions = new ColumnDefinitions(wide ? "Auto,*,Auto" : "*,0,Auto");
+        Grid.SetRow(OfferMessage, wide ? 1 : 0);
+        Grid.SetColumn(OfferMessage, wide ? 1 : 0);
+        Grid.SetColumnSpan(OfferMessage, wide ? 1 : 3);
+        OfferMessage.Margin = wide ? new Thickness(12, 0) : new Thickness(0, 0, 0, 8);
     }
 
     private void OnDetailsChanged(object? sender, PropertyChangedEventArgs e)

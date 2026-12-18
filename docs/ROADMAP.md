@@ -14,7 +14,6 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 
 | Ideia | Dificuldade | Bom para começar |
 |---|---|---|
-| [Filtro por preço máximo](#-filtro-por-preço-máximo) | 🟢 | ✅ |
 | [Mais testes e ferramentas de desenvolvimento](#-mais-testes-e-ferramentas-de-desenvolvimento) 🔁 | 🟢 | ✅ |
 | [Três tamanhos de widget](#-três-tamanhos-de-widget) 🔁 | 🟡 | |
 | [Mostrar até quando vai a promoção](#-mostrar-até-quando-vai-a-promoção) | 🟡 | |
@@ -26,22 +25,6 @@ Itens marcados com **🔁 Ai Usage** já existem no projeto irmão [Widget Ai Us
 | [Login com a Steam](#-login-com-a-steam-em-estudo) | 🔴 | em estudo |
 
 O suporte a Linux fica por último.
-
----
-
-## 💸 Filtro por preço máximo
-
-**Dificuldade:** 🟢 fácil
-
-Mostrar só os jogos abaixo de um valor, por exemplo "só jogos abaixo de R$ 50". Funciona junto com a opção "Mostrar só promoções".
-
-**Como fazer**
-- Nova configuração `MaxPriceCents` (vazia = sem limite) em `AppSettings`, validada em `Normalize`
-- Filtrar em `WishlistSorter.Sort` usando `GameDeal.FinalCents`
-- Campo na tela de configurações, seção **Lista**
-- Seguir a receita [Adicionar uma nova opção de configuração](CONTRIBUTING.md#adicionar-uma-nova-opção-de-configuração)
-
-**Ponto de atenção:** o valor é na moeda do país escolhido. Se o usuário trocar de país, o limite pode não fazer mais sentido; vale mostrar a moeda ao lado do campo.
 
 ---
 

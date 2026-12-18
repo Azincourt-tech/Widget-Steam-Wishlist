@@ -12,6 +12,9 @@ public record GameDeal(
     long FinalCents,
     string? ImageUrl)
 {
+    // Centavos ausentes ou inválidos na resposta da loja.
+    public const long UnknownFinalCents = -1;
+
     public bool IsDiscounted => DiscountPct > 0;
     // Evita deixar o número de uma sequência sozinho na segunda linha.
     public string DisplayName

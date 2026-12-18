@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SteamWishlistWidget.Constants;
@@ -20,6 +22,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IThemeService _themes;
     private readonly string _initialProfileLink;
     private readonly bool _initialized;
+    private bool _priceClearedByCountryChange;
 
     public SettingsViewModel(
         AppSettings settings,
@@ -45,6 +48,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         VisibleRows = settings.VisibleRows;
         RefreshMinutes = settings.RefreshMinutes;
         OnlyDiscounted = settings.OnlyDiscounted;
+        MaxPriceInput = settings.MaxPriceCents is >= 0
+            ? (settings.MaxPriceCents.Value / 100m).ToString("F2", CultureInfo.GetCultureInfo("pt-BR"))
+            : "";
         OpenInBrowser = settings.OpenInBrowser;
         Notifications = settings.Notifications;
         StartWithWindows = startup.IsEnabled;
@@ -61,6 +67,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private string _language = AppSettings.DefaultLanguage;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MaxPriceHint))]
     private string _countryCode = AppSettings.DefaultCountry;
 
     [ObservableProperty]
@@ -71,6 +78,10 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _onlyDiscounted;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MaxPriceHint))]
+    private string _maxPriceInput = "";
 
     [ObservableProperty]
     private bool _openInBrowser;
@@ -87,6 +98,10 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
 
+    public string MaxPriceHint => _priceClearedByCountryChange
+        ? $"Moeda da loja ({CountryCode.Trim().ToUpperInvariant()}) · Limite removido ao trocar de país."
+        : $"Moeda da loja ({CountryCode.Trim().ToUpperInvariant()}) · Em branco, sem limite.";
+
     /// <summary>A View fecha a janela com o resultado (true = salvou).</summary>
     public event EventHandler<bool>? CloseRequested;
 
@@ -95,6 +110,41 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         if (_initialized)
             _themes.Apply(value);
+    }
+
+    partial void OnCountryCodeChanged(string? oldValue, string newValue)
+    {
+        if (!_initialized || string.Equals(oldValue?.Trim(), newValue.Trim(), StringComparison.OrdinalIgnoreCase)
+            || string.IsNullOrWhiteSpace(MaxPriceInput))
+            return;
+
+        MaxPriceInput = "";
+        _priceClearedByCountryChange = true;
+    }
+
+    partial void OnMaxPriceInputChanged(string value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+            _priceClearedByCountryChange = false;
+    }
+
+    [GeneratedRegex(@"\A[0-9]+([.,][0-9]{1,2})?\z")]
+    private static partial Regex MaxPricePattern();
+
+    private static bool TryParseMaxPrice(string input, out long? cents)
+    {
+        cents = null;
+        var text = input.Trim();
+        if (text.Length == 0)
+            return true;
+
+        if (!MaxPricePattern().IsMatch(text) ||
+            !decimal.TryParse(text.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount)
+            || amount > long.MaxValue / 100m)
+            return false;
+
+        cents = (long)(amount * 100m);
+        return true;
     }
 
     [RelayCommand]
@@ -106,6 +156,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (!AppSettings.IsValidCountryCode(country))
         {
             ErrorMessage = "País deve ter 2 letras, por exemplo BR ou US.";
+            return;
+        }
+
+        if (!TryParseMaxPrice(MaxPriceInput, out var maxPriceCents))
+        {
+            ErrorMessage = "Informe um preço máximo válido, sem sinal ou separador de milhares e com até duas casas decimais.";
             return;
         }
 
@@ -138,6 +194,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         updated.VisibleRows = VisibleRows;
         updated.RefreshMinutes = RefreshMinutes;
         updated.OnlyDiscounted = OnlyDiscounted;
+        updated.MaxPriceCents = maxPriceCents;
         updated.OpenInBrowser = OpenInBrowser;
         updated.Notifications = Notifications;
         updated.Normalize();
@@ -170,6 +227,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         target.VisibleRows = source.VisibleRows;
         target.RefreshMinutes = source.RefreshMinutes;
         target.OnlyDiscounted = source.OnlyDiscounted;
+        target.MaxPriceCents = source.MaxPriceCents;
         target.OpenInBrowser = source.OpenInBrowser;
         target.Notifications = source.Notifications;
     }
