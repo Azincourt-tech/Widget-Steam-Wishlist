@@ -226,7 +226,7 @@ public sealed class DemoSteamApiClient : ISteamApiClient
     {
         // Pequena espera para a mensagem de carregamento aparecer como no uso real.
         await Task.Delay(300, ct);
-        return WishlistSorter.Sort(Games.Select(game => game.Deal), settings.OnlyDiscounted);
+        return WishlistSorter.Sort(Games.Select(game => game.Deal), settings.OnlyDiscounted, settings.MaxPriceCents);
     }
 
     public async Task<GameDetails> GetGameDetailsAsync(int appId, string language, string countryCode, CancellationToken ct = default)

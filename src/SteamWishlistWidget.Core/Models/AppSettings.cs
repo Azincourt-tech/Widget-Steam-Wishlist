@@ -26,6 +26,7 @@ public partial class AppSettings
     public int VisibleRows { get; set; } = DefaultVisibleRows;
     public int RefreshMinutes { get; set; } = DefaultRefreshMinutes;
     public bool OnlyDiscounted { get; set; }
+    public long? MaxPriceCents { get; set; }
     public bool OpenInBrowser { get; set; }
     public bool Notifications { get; set; } = true;
     public bool Pinned { get; set; }
@@ -56,6 +57,8 @@ public partial class AppSettings
             VisibleRows = DefaultVisibleRows;
         if (!RefreshMinutesOptions.Contains(RefreshMinutes))
             RefreshMinutes = DefaultRefreshMinutes;
+        if (MaxPriceCents is < 0)
+            MaxPriceCents = null;
         if (Left is double left && !double.IsFinite(left))
             Left = null;
         if (Top is double top && !double.IsFinite(top))

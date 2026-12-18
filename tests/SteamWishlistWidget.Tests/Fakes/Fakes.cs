@@ -8,6 +8,7 @@ internal sealed class FakeSteamApiClient : ISteamApiClient
 {
     public List<GameDeal> Deals { get; set; } = [];
     public Exception? WishlistError { get; set; }
+    public Func<AppSettings, CancellationToken, Task<List<GameDeal>>>? Wishlist { get; set; }
     public Func<string, string> Resolve { get; set; } = input => input;
     public Func<int, string, string, CancellationToken, Task<GameDetails>> Details { get; set; } =
         (_, _, _, _) => Task.FromResult(new GameDetails());
@@ -22,6 +23,8 @@ internal sealed class FakeSteamApiClient : ISteamApiClient
     public Task<List<GameDeal>> GetWishlistDealsAsync(AppSettings settings, CancellationToken ct = default)
     {
         WishlistCalls++;
+        if (Wishlist is not null)
+            return Wishlist(settings, ct);
         return WishlistError is null ? Task.FromResult(Deals.ToList()) : Task.FromException<List<GameDeal>>(WishlistError);
     }
 }

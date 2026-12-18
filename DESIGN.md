@@ -51,14 +51,20 @@ Valores de oito dígitos usam AARRGGBB. Aplique as cores com `DynamicResource`. 
 - **[Painel principal](src/SteamWishlistWidget/Views/MainWindow.axaml)** — 376 de largura, raio 18, borda 1 e margem externa 14 para sombra. No Vidro, sem sombra externa e com raio nativo no Windows. O logo Steam branco fica em um quadrado de 31. Cabeçalho sempre visível com atualizar, minimizar e mais ações. Configurações, fixar e fechar ficam no menu. Preserve o clique direito.
 - **Linha de jogo** — altura 46 definida em [WidgetViewModel](src/SteamWishlistWidget.Core/ViewModels/WidgetViewModel.cs), raio 8, capa 72 × 27 com raio 6. Deixe 10 entre capa e nome. Alinhe preços à direita. Sem desconto, oculte a etiqueta e o preço anterior. O foco de teclado deve ser perceptível. Tab alcança a lista, setas mudam de linha e Enter abre o jogo. Arrastar a janela não deve acionar o jogo.
 - **Minimizado** — área de 52 × 52, círculo de 44, logo de 26 e contador de altura 18. Oculte o contador quando não houver promoções. Preserve a borda direita ao restaurar desse lado da tela.
-- **[Configurações](src/SteamWishlistWidget/Views/SettingsWindow.axaml)** — largura externa 442, margem 16, raio do painel 18 e cartões de raio 12. Mantenha título e ações fora da área rolável. Seletor expansível com seis [amostras](src/SteamWishlistWidget/Themes/ThemeOption.cs) em duas colunas. A seleção atualiza a prévia imediatamente. Cancelar, Esc ou fechar restauram a escolha salva.
+- **[Configurações](src/SteamWishlistWidget/Views/SettingsWindow.axaml)** — margem 16, raio do painel 18 e cartões de raio 12. Agrupe Aparência, Perfil Steam e Loja à esquerda, Lista e Sistema à direita. Mantenha título e ações fora da área rolável. Seletor expansível com seis [amostras](src/SteamWishlistWidget/Themes/ThemeOption.cs) em duas colunas. A seleção atualiza a prévia imediatamente. Cancelar, Esc ou fechar restauram a escolha salva.
 - **Estados** — no primeiro uso, explique qual perfil informar e a necessidade de lista pública. Diferencie carregamento, falha de conexão e ausência de promoções. Evite deslocar controles sob o ponteiro. Dê nomes acessíveis aos ícones. Use movimento breve para comunicar mudança de estado e respeite a preferência de redução de movimento.
+
+## Espaço disponível nas janelas
+
+Em Configurações e Detalhes, considere a área útil do monitor na escala do sistema. A partir de 852 unidades de largura, use uma janela de 836 com duas colunas de 376 e espaço de 18 entre elas. Ao adicionar conteúdo, distribua os grupos relacionados entre as colunas antes de aumentar a altura. Preserve as fontes, a ordem de leitura e a navegação por teclado.
+
+Em telas estreitas, empilhe os grupos em uma coluna. As larguras de referência são 442 para Configurações e 452 para Detalhes. Em telas baixas, mantenha as ações acessíveis e permita rolagem do conteúdo central.
 
 [Ver captura das configurações com o seletor aberto](docs/settings.png)
 
 ## Detalhes do jogo
 
-A [janela de detalhes](src/SteamWishlistWidget/Views/GameDetailsWindow.axaml) abre sem bloquear a lista. O painel tem largura 420, com 16 de margem de cada lado. A janela mede 452 × 760 e limita a altura à área útil do monitor. O conteúdo central tem rolagem. No tema Vidro, use a superfície opaca das configurações.
+A [janela de detalhes](src/SteamWishlistWidget/Views/GameDetailsWindow.axaml) abre sem bloquear a lista. Na disposição ampla, mantenha a galeria e a identificação do jogo à esquerda, com a compatibilidade e as abas à direita. O rodapé reúne a oferta e a ação de abrir a loja. No tema Vidro, use a superfície opaca das configurações.
 
 1. Arraste pelo título e feche pelo botão ou com Esc. Na galeria, preserve a proporção da capa e das capturas. Mostre miniaturas, contador e navegação quando houver mais de uma imagem. As setas horizontais percorrem a galeria ou as abas conforme o foco.
 2. Nome em Exo 2 SemiBold, desenvolvedora e data. Mantenha suporte a controle e sistemas compatíveis visíveis ao trocar de aba. Diferencie suporte total, parcial e informação ausente.
